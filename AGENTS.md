@@ -1,0 +1,38 @@
+# AGENTS.md
+
+このリポジトリで作業するAIエージェント向けの手引きである。利用者向けの説明は[README](README.md)にある。
+
+## このリポジトリ
+
+- [loj-spec](https://github.com/law-of-japan/loj-spec)の規範仕様を、読みやすく組版したサイト（HTMLとPDF）を作る生成器である。
+- 仕様の本文はloj-specが正である。本リポジトリに仕様の本文の写しを置かない。生成のたびに、loj-specのcheckoutから`git show`で読む。
+- 生成物は規範ではない。本文の意味を変える加工（言い換え、要約、要求の語の追加・削除）をしない。加えてよいのは、組版と、読む助け（節番号、用語の注、適合ケースの一覧、差分）だけである。読む助けは、規範と取り違えない見た目と説明にする。
+
+## 構成
+
+| 場所 | 内容 |
+|---|---|
+| `loj_spec_site/build.py` | 生成の本体。組ごとのページ、検索の索引、PDF、入口のページを作る |
+| `loj_spec_site/diffs.py` | 要件IDで対応させた版の差分 |
+| `loj_spec_site/assets/` | ページの雛形、CSS、JavaScript |
+| `config.json` | 対象の組、各組の版、差分を取る版の組 |
+| `tests/` | 単体テスト |
+
+## 検査
+
+変更したら、次を実行して両方が成功することを確かめる。
+
+```sh
+python -m unittest discover -s tests -v
+python -m loj_spec_site.build --spec ../loj-spec --out dist
+```
+
+- 生成したページで、内部リンクが壊れていないこと、アンカーが重複していないことを確かめる。
+- 生成物（`dist/`）はコミットしない。
+
+## 気を付けること
+
+- 要件IDは版ごとに意味を持つ。差分の「変更」は、同じ番号の規則の本文の違いを示すだけであり、規則が同じであることを意味しない。
+- 公開した版の読み取りはタグに固定する。草案は`config.json`の`draftRef`（既定は`origin/main`）から読み、その時点を画面に示す。
+- GitHub Actionsのactionは、commitのSHAで固定し、版をコメントで添える。
+- 日本語で、である体で書く。

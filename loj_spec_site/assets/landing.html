@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoJ規範仕様</title>
+<style>
+  :root { --bg: #fbfbf9; --ink: #1c1c1c; --muted: #5d6066; --rule: #dcdcd6; --accent: #1f4f8a; --code-bg: #f2f2ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17181a; --ink: #e4e4e0; --muted: #a0a3a8; --rule: #3a3d42; --accent: #8db4ec; --code-bg: #272a2e; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.8;
+         font-family: "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+  main { max-width: 44em; margin: 0 auto; padding: 3em 1.2em; }
+  h1 { font-size: 1.7em; margin: 0 0 0.3em; }
+  p { color: var(--muted); }
+  a { color: var(--accent); }
+  ul { padding: 0; list-style: none; }
+  li { border-top: 1px solid var(--rule); padding: 0.8em 0; }
+  li > a:first-child { font-weight: 700; font-size: 1.15em; margin-right: 0.4em; }
+  code { background: var(--code-bg); padding: 0 0.3em; border-radius: 3px; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LoJ 規範仕様</h1>
+  <p>LoJ（Law of Japan）は、日本法令をMarkdownとYAMLで記録するためのデータと、その規範仕様である。
+  ここでは、組み合わせて使える版の組ごとに、仕様を読みやすく組版して示す。規範の正は
+  <a href="{{REPO}}">loj-spec</a>のMarkdown・JSON Schema・EBNF・適合データであり、本サイトと食い違う場合はそちらに従う。</p>
+  <ul>{{ITEMS}}</ul>
+</main>
+</body>
+</html>

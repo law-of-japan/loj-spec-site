@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoJ規範仕様 {{KUMI}}（{{TAG}}）</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu" aria-label="目次を開く" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <a class="brand" href="../">LoJ 規範仕様</a>
+  <span class="kumi">{{KUMI}}</span>
+  <span class="ver">タグ <code>{{TAG}}</code> · <code>{{COMMIT}}</code> · {{DATE}} · <a href="{{PDF}}">PDF</a></span>
+  <div class="search">
+    <input id="q" type="search" placeholder="検索（要件ID・語）  /" autocomplete="off" aria-label="仕様を検索">
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="目次">
+    <div id="results" class="results" hidden></div>
+    <ul id="toc" class="toc">{{NAV}}</ul>
+  </nav>
+  <main id="main">
+    <div class="notice">本ページはタグ <code>{{TAG}}</code> 時点のMarkdownを組版したもので、規範の正は<a class="ext" target="_blank" href="{{REPO}}/tree/{{TAG}}/spec">元のMarkdown</a>・JSON Schema・EBNF・適合データである。節番号・用語の注・適合ケースの一覧は本ページで付けた補助であり、規範ではない。</div>
+    {{MAIN}}
+  </main>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script id="search-index" type="application/json">{{INDEX}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

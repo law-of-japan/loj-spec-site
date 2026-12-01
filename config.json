@@ -1,0 +1,54 @@
+{
+  "repoUrl": "https://github.com/law-of-japan/loj-spec",
+  "draftRef": "origin/main",
+  "combinations": [
+    {
+      "slug": "kumi1",
+      "name": "組1",
+      "tag": "loj/v1alpha2",
+      "parts": [
+        {"key": "common", "dir": "spec/common/v1alpha1", "conformance": "conformance/common/v1alpha1", "label": "共通の要件"},
+        {"key": "loj", "dir": "spec/v1alpha2", "conformance": "conformance/v1alpha2", "label": "版パッケージ"},
+        {"key": "history", "dir": "spec/loj-history/v1alpha1", "conformance": "conformance/loj-history/v1alpha1", "label": "履歴マニフェスト"},
+        {"key": "glyphs", "dir": "spec/loj-glyphs/v1alpha1", "conformance": "conformance/loj-glyphs/v1alpha1", "label": "字体注記"},
+        {"key": "registry", "dir": "spec/loj-registry/v1alpha1", "conformance": "conformance/loj-registry/v1alpha1", "label": "登録台帳"},
+        {"key": "rebuild", "dir": "spec/loj-rebuild/v1alpha1", "conformance": "conformance/loj-rebuild/v1alpha1", "label": "再構築"}
+      ],
+      "publishedFixes": true,
+      "diffs": [
+        {
+          "key": "loj-v1alpha1-v1alpha2", "title": "版パッケージ v1alpha1 → v1alpha2",
+          "old": {"ref": "{tag}", "dir": "spec/v1alpha1", "label": "loj/v1alpha1（凍結）"},
+          "new": {"ref": "{tag}", "dir": "spec/v1alpha2", "label": "loj/v1alpha2（組1）"},
+          "side": "new",
+          "badge": {"added": "v1alpha1から新設", "changed": "v1alpha1から変更", "renamed": "v1alpha1から名前の変更"},
+          "note": "組1の版パッケージと、その前の版の比較。本版はv1alpha1と互換を保証しない（BASIC-01）。"
+        },
+        {
+          "key": "loj-v1alpha2-v1alpha3", "title": "版パッケージ v1alpha2 → v1alpha3（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/v1alpha2", "label": "loj/v1alpha2（組1）"},
+          "new": {"ref": "{draft}", "dir": "spec/v1alpha3", "label": "loj/v1alpha3（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha3（草案）で変更", "renamed": "v1alpha3（草案）で名前の変更", "removed": "v1alpha3（草案）で削除"},
+          "note": "組3（草案）の版パッケージとの比較。草案は今後も変わりうる。"
+        },
+        {
+          "key": "glyphs-v1alpha1-v1alpha2", "title": "字体注記 v1alpha1 → v1alpha2（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/loj-glyphs/v1alpha1", "label": "loj-glyphs/v1alpha1（組1）"},
+          "new": {"ref": "{draft}", "dir": "spec/loj-glyphs/v1alpha2", "label": "loj-glyphs/v1alpha2（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha2（草案）で変更", "renamed": "v1alpha2（草案）で名前の変更", "removed": "v1alpha2（草案）で削除"},
+          "note": "組4（草案）の字体注記との比較。草案は今後も変わりうる。"
+        },
+        {
+          "key": "registry-v1alpha1-v1alpha2", "title": "登録台帳 v1alpha1 → v1alpha2（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/loj-registry/v1alpha1", "label": "loj-registry/v1alpha1（組1）"},
+          "new": {"ref": "{draft}", "dir": "spec/loj-registry/v1alpha2", "label": "loj-registry/v1alpha2（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha2（草案）で変更", "renamed": "v1alpha2（草案）で名前の変更", "removed": "v1alpha2（草案）で削除"},
+          "note": "組2（草案）の登録台帳との比較。草案は今後も変わりうる。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# loj-spec-site
+
+[LoJ規範仕様（loj-spec）](https://github.com/law-of-japan/loj-spec)を、読みやすく組版して公開するためのサイトの生成器である。
+
+- 組み合わせて使える版の組（[spec/README.md](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)）ごとに、1枚のHTMLとPDFを作る。
+- 本文は手を加えずに組版するだけである。規範の正はloj-specのMarkdown・JSON Schema・EBNF・適合データであり、本サイトと食い違う場合はそちらに従う。
+- 本サイトは規範ではない。節番号、用語の注、適合ケースの一覧、版の差分は、読む助けとして本サイトで付けたものである。
+
+## 作るもの
+
+| 機能 | 内容 |
+|---|---|
+| 組ごとのページ | 組に含まれる版の章を、規範仕様の入口・用語集とともに1ページにまとめる。版をまたぐリンクはページの中で完結させる |
+| 要件ごとのURL | `<組>/#DISP-01` のように、要件IDで直接開ける |
+| 検索 | 要件ID・見出し・本文を検索する（`/` キー）。要件IDの完全一致を最優先にする |
+| 用語の注 | 用語集の語に、意味を示す注を付ける（各節で最初に出たところだけ） |
+| 適合ケース | 各要件に、その要件IDを`requirements`に挙げた適合ケースの一覧を付ける |
+| 版の差分 | 要件IDで対応させた、前後の版との差分。草案の版との差分と、公開後の修正を含む |
+| PDF | 同じHTMLを印刷用のスタイルでPDFにする（差分は含めない） |
+
+公開した版はタグ（例: `loj/v1alpha2`）から、草案はloj-specの`main`から読む。
+
+## 使い方
+
+Python 3.10以上と、loj-specのcheckout（タグとmainを含む）が要る。PDFを作るには、ChromeかEdgeが要る。
+
+```sh
+git clone https://github.com/law-of-japan/loj-spec ../loj-spec
+python -m pip install -r requirements.txt
+python -m loj_spec_site.build --spec ../loj-spec --out dist
+```
+
+- `dist/index.html` が入口、`dist/<組>/index.html` が組ごとのページ、`dist/<組>/loj-<組>.pdf` がPDFである。
+- PDFを作らないときは `--no-pdf` を付ける。ブラウザを指定するときは `--browser <実行ファイル>` を付ける。
+- 対象の組と差分の組は [config.json](config.json) で定める。
+
+## テスト
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+## 公開
+
+[Pages](.github/workflows/pages.yml) のワークフローが、`main`への変更のとき、毎日1回、手動の実行のときに、サイトを作ってGitHub Pagesに公開する。草案の差分を新しく保つため、毎日作り直す。
+
+## ライセンス
+
+[MIT](LICENSE)
