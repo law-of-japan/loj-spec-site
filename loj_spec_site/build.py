@@ -406,6 +406,12 @@ def write_landing(out, built, repo_url):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+def utf8_stdout():
+    """The progress lines name the 組 in Japanese; Windows consoles and CI runners default to a legacy code page."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--spec", required=True, help="path to a loj-spec git checkout (with tags)")
@@ -414,9 +420,7 @@ def main(argv=None):
     ap.add_argument("--browser", help="Chrome/Edge executable for the PDF (default: auto-detect)")
     ap.add_argument("--no-pdf", action="store_true")
     args = ap.parse_args(argv)
-    # the progress lines name the 組 in Japanese; Windows consoles and CI runners default to a legacy code page
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    utf8_stdout()
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     spec = Spec(args.spec)

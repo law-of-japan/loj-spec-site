@@ -73,7 +73,7 @@ TEXT_PAIRS = [
     ("--link-visited", "--paper", "訪問済みのリンク"), ("--link-hover", "--paper", "リンク（hover）"),
     ("--link-active", "--paper", "リンク（押下）"),
     ("--accent", "--paper", "強調の文字"), ("--accent", "--accent-soft", "要件ID・現在の節"),
-    ("--ink", "--accent-soft", "目次のhover"), ("--paper", "--accent", "組のラベル"),
+    ("--ink", "--accent-soft", "目次のhover"), ("--muted", "--accent-soft", "目次の節のhover"), ("--paper", "--accent", "組のラベル"),
     ("--ink", "--code-bg", "コード"), ("--ink", "--mark", "検索の一致"),
     ("--ok", "--ok-bg", "正例・追加"), ("--ng", "--ng-bg", "負例・削除"), ("--warn", "--warn-bg", "変更"),
     ("--ok", "--paper", "差分のバッジ（追加）"), ("--ng", "--paper", "差分のバッジ（削除）"),

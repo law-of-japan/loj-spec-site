@@ -127,7 +127,6 @@ main { flex: 1; min-width: 0; max-width: 54em; margin: 0 auto; padding: 1.5em 2.
 .toc, .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc a:any-link { color: var(--ink); display: block; padding: 0.2em 0.4em; border-radius: var(--border-radius-4); }
 .toc a:hover { background: var(--accent-soft); }
-.toc a.current { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .nav-part { margin-top: 1em; }
 .part-label { font-weight: 700; font-size: var(--font-size-14); color: var(--muted); padding: 0 0.4em 0.2em; }
 .part-label span { display: block; font-weight: 400; font-family: var(--mono); }
@@ -138,6 +137,8 @@ main { flex: 1; min-width: 0; max-width: 54em; margin: 0 auto; padding: 1.5em 2.
 .nav-doc details > summary a { display: inline-block; width: 100%; }
 .nav-doc details > ul { padding-left: 1.2em; margin-bottom: 0.4em; }
 .nav-doc details > ul a:any-link { font-size: 0.9375rem; color: var(--muted); }
+/* after the nested rule above, and as specific, so that the current section stays in the accent color */
+.toc a.current:any-link, .nav-doc details > ul a.current:any-link { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .nav-doc details > ul code { color: var(--accent); background: none; padding: 0; }
 .secno { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 0.5em; font-weight: 400; }
 
