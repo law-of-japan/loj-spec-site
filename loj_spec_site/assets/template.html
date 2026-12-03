@@ -7,6 +7,7 @@
 <style>{{CSS}}</style>
 </head>
 <body>
+<a class="skip" href="#main">本文へ移動</a>
 <header class="topbar">
   <button class="menu" aria-label="目次を開く" aria-controls="sidebar" aria-expanded="false">☰</button>
   <a class="brand" href="../">LoJ 規範仕様</a>
@@ -21,9 +22,12 @@
     <div id="results" class="results" hidden></div>
     <ul id="toc" class="toc">{{NAV}}</ul>
   </nav>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="notice">本ページはタグ <code>{{TAG}}</code> 時点のMarkdownを組版したもので、規範の正は<a class="ext" target="_blank" href="{{REPO}}/tree/{{TAG}}/spec">元のMarkdown</a>・JSON Schema・EBNF・適合データである。節番号・用語の注・適合ケースの一覧は本ページで付けた補助であり、規範ではない。</div>
     {{MAIN}}
+    <footer class="site-foot">
+      <p>本サイトの見た目は、<a class="ext" target="_blank" href="https://design.digital.go.jp/dads/">デジタル庁デザインシステム</a>のデザイントークンを用い、本サイトに合わせて加工したものである（暗い配色は本サイト独自）。本サイトはデジタル庁が作成したものではない。</p>
+    </footer>
   </main>
 </div>
 <div id="tip" class="tip" role="tooltip" hidden></div>

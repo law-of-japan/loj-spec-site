@@ -369,7 +369,7 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
 
     page = (ASSETS / "template.html").read_text(encoding="utf-8")
     for k, v in {
-        "{{CSS}}": (ASSETS / "site.css").read_text(encoding="utf-8"),
+        "{{CSS}}": site_css(),
         "{{JS}}": (ASSETS / "site.js").read_text(encoding="utf-8"),
         "{{NAV}}": "".join(nav),
         "{{MAIN}}": "".join(articles),
@@ -383,6 +383,11 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
     n_req = sum(1 for d in docs for s in d.sections if s[1])
     return {"slug": combo["slug"], "name": combo["name"], "tag": tag, "commit": commit[:7], "date": date,
             "docs": len(docs), "requirements": n_req, "terms": len(terms)}
+
+
+def site_css():
+    """The page's CSS: the vendored DADS design tokens, then the site's own rules that use them."""
+    return "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("dads/tokens.css", "site.css"))
 
 
 def write_landing(out, built, repo_url):
