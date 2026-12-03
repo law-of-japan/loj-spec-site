@@ -370,6 +370,7 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
     page = (ASSETS / "template.html").read_text(encoding="utf-8")
     for k, v in {
         "{{CSS}}": site_css(),
+        "{{FOOTER}}": FOOTER,
         "{{JS}}": (ASSETS / "site.js").read_text(encoding="utf-8"),
         "{{NAV}}": "".join(nav),
         "{{MAIN}}": "".join(articles),
@@ -385,6 +386,9 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
             "docs": len(docs), "requirements": n_req, "terms": len(terms)}
 
 
+FOOTER = ('<footer class="site-foot"><p>本サイトの見た目は、<a class="ext" target="_blank" href="https://design.digital.go.jp/dads/">デジタル庁デザインシステム</a>のデザイントークンを用い、本サイトに合わせて加工したものである（暗い配色は本サイト独自）。本サイトはデジタル庁が作成したものではない。</p></footer>')
+
+
 def site_css():
     """The page's CSS: the vendored DADS design tokens, then the site's own rules that use them."""
     return "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("dads/tokens.css", "site.css"))
@@ -397,6 +401,7 @@ def write_landing(out, built, repo_url):
         + (f' · <a href="{b["slug"]}/loj-{b["slug"]}.pdf">PDF</a>' if b.get("pdf") else "") + "</li>"
         for b in built)
     page = (ASSETS / "landing.html").read_text(encoding="utf-8")
+    page = page.replace("{{CSS}}", site_css()).replace("{{FOOTER}}", FOOTER)
     page = page.replace("{{ITEMS}}", items).replace("{{REPO}}", repo_url)
     (out / "index.html").write_text(page, encoding="utf-8")
 

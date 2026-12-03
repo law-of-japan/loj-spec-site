@@ -112,8 +112,18 @@ class ContrastTest(unittest.TestCase):
 
     def test_every_token_used_exists(self):
         tokens = declarations(root_block(TOKENS))
-        used = set(re.findall(r"var\((--(?:color|font|line-height|border-radius|elevation)[\w-]*)\)", SITE))
-        self.assertEqual(sorted(used - tokens.keys()), [])
+        for name in ("site.css", "landing.html"):
+            css = (ASSETS / name).read_text(encoding="utf-8")
+            used = set(re.findall(r"var\((--(?:color|font|line-height|border-radius|elevation)[\w-]*)\)", css))
+            with self.subTest(file=name):
+                self.assertEqual(sorted(used - tokens.keys()), [])
+
+    def test_no_raw_color_values(self):
+        # colors are written by role and resolved through the tokens, so that the tests above see them
+        for name in ("site.css", "landing.html", "template.html"):
+            text = (ASSETS / name).read_text(encoding="utf-8")
+            with self.subTest(file=name):
+                self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(", text), [])
 
 
 class ContrastFormulaTest(unittest.TestCase):
