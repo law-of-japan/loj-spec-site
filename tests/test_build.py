@@ -38,6 +38,24 @@ class LandingTest(unittest.TestCase):
         self.assertIn('class="site-foot"', page)
         self.assertIn('href="kumi1/"', page)
 
+    def test_landing_item_is_a_resource_list_item(self):
+        item = build.landing_item({"slug": "kumi1", "name": "組1", "tag": "loj/v1alpha2", "commit": "abc1234",
+                                   "date": "2026-12-03", "requirements": 153, "pdf": True})
+        self.assertIn('<h2 class="resource-title"><a href="kumi1/">組1</a></h2>', item)
+        self.assertIn('<a href="kumi1/loj-kumi1.pdf" aria-label="組1のPDF">PDF</a>', item)
+        self.assertIn("要件 153件", item)
+        without_pdf = build.landing_item({"slug": "kumi1", "name": "組1", "tag": "t", "commit": "c",
+                                          "date": "d", "requirements": 0})
+        self.assertNotIn(".pdf", without_pdf)
+
+    def test_landing_item_escapes_config_values(self):
+        item = build.landing_item({"slug": "a&b", "name": "<組>", "tag": "x\"y", "commit": "c",
+                                   "date": "d", "requirements": 1, "pdf": True})
+        self.assertNotIn("<組>", item)
+        self.assertIn("&lt;組&gt;", item)
+        self.assertIn('href="a&amp;b/"', item)
+        self.assertIn("x&quot;y", item)
+
 
 class TemplateTest(unittest.TestCase):
     def test_every_placeholder_of_the_page_template_is_filled(self):
