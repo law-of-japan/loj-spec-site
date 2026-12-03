@@ -7,9 +7,15 @@
 
   // ---- search
   let sel = -1;
+  let openedBySearch = false;  // the drawer was opened to show results, not by the menu button
   function search(term) {
     const t = term.trim();
-    if (!t) { results.hidden = true; toc.hidden = false; return; }
+    if (!t) {
+      results.hidden = true; toc.hidden = false;
+      if (openedBySearch && isOpen()) setNav(false);
+      openedBySearch = false;
+      return;
+    }
     const tl = t.toLowerCase();
     const hits = [];
     for (const e of index) {
@@ -35,7 +41,7 @@
     results.hidden = false; toc.hidden = true; sel = -1;
     results.parentElement.scrollTop = 0;  // the best hits first, wherever the list had been scrolled
     // on narrow screens the results are in the drawer: show it, but keep typing in the search box
-    if (narrow.matches && !isOpen()) setNav(true, { focus: false });
+    if (narrow.matches && !isOpen()) { setNav(true, { focus: false }); openedBySearch = true; }
   }
   q.addEventListener("input", () => search(q.value));
   q.addEventListener("keydown", (ev) => {
@@ -48,7 +54,8 @@
     } else if (ev.key === "Enter" && hits.length) {
       (hits[sel] || hits[0]).click();
     } else if (ev.key === "Escape") {
-      q.value = ""; search("");
+      // the first Esc clears the search (and closes a drawer it opened); on an empty box, Esc closes the drawer
+      if (q.value) { q.value = ""; search(""); } else if (isOpen()) setNav(false);
     }
   });
   document.addEventListener("keydown", (ev) => {
@@ -61,6 +68,7 @@
   const narrow = window.matchMedia("(max-width: 900px)");
   const isOpen = () => document.body.classList.contains("nav-open");
   function setNav(open, { restoreFocus = false, focus = true } = {}) {
+    if (!open) openedBySearch = false;
     document.body.classList.toggle("nav-open", open);
     menu.setAttribute("aria-expanded", String(open));
     // while the drawer covers it, the page behind takes no focus or clicks (a modal drawer)

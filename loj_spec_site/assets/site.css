@@ -204,6 +204,7 @@ main { flex: 1; min-width: 0; max-width: 54em; margin: 0 auto; padding: 1.5em 2.
   border: 1px solid var(--info-border); border-left-width: calc(5 / 16 * 1rem); background: var(--info-bg); color: var(--ink);
   padding: 0.75rem 1rem 0.75rem 0.75rem; margin-bottom: 1.5rem; overflow-wrap: anywhere;
 }
+.notice-head { display: block; margin-bottom: 0.25rem; font-weight: 700; }  /* DADS notice block header */
 .chapter { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--border-radius-8); padding: 1.8em 2.2em 1.4em; margin: 0 0 2em; }
 .chap-head .crumb { font-size: var(--font-size-14); color: var(--muted); }
 .chap-head h2 { font-size: var(--font-size-28); margin: 0.2em 0 0.3em; line-height: var(--line-height-150); letter-spacing: 0.01em; }
