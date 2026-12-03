@@ -409,6 +409,9 @@ def main(argv=None):
     ap.add_argument("--browser", help="Chrome/Edge executable for the PDF (default: auto-detect)")
     ap.add_argument("--no-pdf", action="store_true")
     args = ap.parse_args(argv)
+    # the progress lines name the 組 in Japanese; Windows consoles and CI runners default to a legacy code page
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     spec = Spec(args.spec)
