@@ -12,6 +12,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "loj_spec_site" / "assets"
 TOKENS = (ASSETS / "dads" / "tokens.css").read_text(encoding="utf-8")
 SITE = (ASSETS / "site.css").read_text(encoding="utf-8")
 
+DARK = "@media screen and (prefers-color-scheme: dark)"
 DECL = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
 VAR = re.compile(r"^var\((--[\w-]+)\)$")
 
@@ -29,7 +30,7 @@ def scheme(dark):
     tokens = declarations(root_block(TOKENS))
     roles = declarations(root_block(SITE))
     if dark:
-        at = SITE.index("@media (prefers-color-scheme: dark)")
+        at = SITE.index(DARK)
         roles.update(declarations(root_block(SITE, at)))
     return {**tokens, **roles}
 
@@ -105,7 +106,7 @@ class ContrastTest(unittest.TestCase):
 
     def test_dark_scheme_overrides_every_color_role(self):
         light = declarations(root_block(SITE))
-        dark = declarations(root_block(SITE, SITE.index("@media (prefers-color-scheme: dark)")))
+        dark = declarations(root_block(SITE, SITE.index(DARK)))
         fixed = {"--focus-ring", "--focus-outline"}  # DADS: never changed
         colors = {k for k, v in light.items() if "color" in v} - fixed
         self.assertEqual(sorted(colors - dark.keys()), [])
@@ -117,6 +118,11 @@ class ContrastTest(unittest.TestCase):
             used = set(re.findall(r"var\((--(?:color|font|line-height|border-radius|elevation)[\w-]*)\)", css))
             with self.subTest(file=name):
                 self.assertEqual(sorted(used - tokens.keys()), [])
+
+    def test_dark_scheme_is_for_screens_only(self):
+        # printing from a dark browser must still give the light scheme on paper
+        queries = re.findall(r"@media[^{]*prefers-color-scheme:\s*dark[^{]*\{", SITE)
+        self.assertEqual([q for q in queries if not q.startswith(DARK)], [])
 
     def test_no_raw_color_values(self):
         # colors are written by role and resolved through the tokens, so that the tests above see them
