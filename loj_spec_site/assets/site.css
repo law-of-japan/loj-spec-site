@@ -231,7 +231,9 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
     --ng: var(--color-primitive-red-1000); --ng-bg: var(--color-primitive-red-50);
   }
   body { font-size: 10pt; line-height: 1.7; }
-  .topbar, .sidebar, .tip, .notice, .skip, .site-foot { display: none !important; }
+  .topbar, .sidebar, .tip, .notice, .skip { display: none !important; }
+  /* the PDF travels alone, so it keeps the note on the design's source */
+  .site-foot { break-inside: avoid; font-size: 8pt; }
   .layout { padding: 0; display: block; }
   main { max-width: none; padding: 0; }
   .chapter { border: 0; padding: 0; margin: 0; break-before: page; }
