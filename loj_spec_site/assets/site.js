@@ -7,9 +7,15 @@
 
   // ---- search
   let sel = -1;
+  let openedBySearch = false;  // the drawer was opened to show results, not by the menu button
   function search(term) {
     const t = term.trim();
-    if (!t) { results.hidden = true; toc.hidden = false; return; }
+    if (!t) {
+      results.hidden = true; toc.hidden = false;
+      if (openedBySearch && isOpen()) setNav(false);
+      openedBySearch = false;
+      return;
+    }
     const tl = t.toLowerCase();
     const hits = [];
     for (const e of index) {
@@ -33,6 +39,9 @@
         }).join("")
       : `<div class="none">見つからない</div>`;
     results.hidden = false; toc.hidden = true; sel = -1;
+    results.parentElement.scrollTop = 0;  // the best hits first, wherever the list had been scrolled
+    // on narrow screens the results are in the drawer: show it, but keep typing in the search box
+    if (narrow.matches && !isOpen()) { setNav(true, { focus: false }); openedBySearch = true; }
   }
   q.addEventListener("input", () => search(q.value));
   q.addEventListener("keydown", (ev) => {
@@ -45,23 +54,36 @@
     } else if (ev.key === "Enter" && hits.length) {
       (hits[sel] || hits[0]).click();
     } else if (ev.key === "Escape") {
-      q.value = ""; search("");
+      // the first Esc clears the search (and closes a drawer it opened); on an empty box, Esc closes the drawer
+      if (q.value) { q.value = ""; search(""); } else if (isOpen()) setNav(false);
     }
   });
-  results.addEventListener("click", (ev) => { if (ev.target.closest(".hit")) document.body.classList.remove("nav-open"); });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "/" && document.activeElement !== q) { ev.preventDefault(); q.focus(); q.select(); }
   });
 
-  // ---- mobile menu
+  // ---- the table of contents as a drawer on narrow screens (DADS drawer)
   const menu = document.querySelector(".menu");
-  menu.addEventListener("click", () => {
-    const open = document.body.classList.toggle("nav-open");
+  const sidebar = document.getElementById("sidebar");
+  const narrow = window.matchMedia("(max-width: 900px)");
+  const isOpen = () => document.body.classList.contains("nav-open");
+  function setNav(open, { restoreFocus = false, focus = true } = {}) {
+    if (!open) openedBySearch = false;
+    document.body.classList.toggle("nav-open", open);
     menu.setAttribute("aria-expanded", String(open));
+    // while the drawer covers it, the page behind takes no focus or clicks (a modal drawer)
+    document.getElementById("main").inert = open;
+    if (open && focus) (sidebar.querySelector("a.current") || sidebar.querySelector("a, summary"))?.focus({ preventScroll: true });
+    else if (!open && restoreFocus) menu.focus();
+  }
+  menu.addEventListener("click", () => setNav(!isOpen()));
+  document.querySelector(".scrim").addEventListener("click", () => setNav(false, { restoreFocus: true }));
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && isOpen() && document.activeElement !== q) setNav(false, { restoreFocus: true });
   });
-  toc.addEventListener("click", (ev) => {
-    if (ev.target.closest("ul ul a")) document.body.classList.remove("nav-open");
-  });
+  // following a link in the drawer closes it
+  sidebar.addEventListener("click", (ev) => { if (ev.target.closest("a") && isOpen()) setNav(false); });
+  narrow.addEventListener("change", () => { if (!narrow.matches && isOpen()) setNav(false); });
 
   // ---- glossary tooltip
   const tip = document.getElementById("tip");

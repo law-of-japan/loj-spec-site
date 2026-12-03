@@ -79,9 +79,18 @@ TEXT_PAIRS = [
     ("--ok", "--paper", "差分のバッジ（追加）"), ("--ng", "--paper", "差分のバッジ（削除）"),
     ("--warn", "--paper", "差分のバッジ（変更）"),
     ("--ink", "--ok-bg", "差分の挿入行"), ("--ink", "--ng-bg", "差分の削除行"),
+    ("--current-ink", "--current-bg", "目次・検索結果の現在の項目"),
+    ("--ink", "--hover-bg", "目次の項目のhover"), ("--muted", "--hover-bg", "目次の節のhover（項目の背景）"),
+    ("--ink-strong", "--surface", "表の見出しのセル"), ("--ink", "--paper", "表のセル"),
+    ("--ink", "--info-bg", "注釈ブロックの文字"), ("--link", "--info-bg", "注釈ブロックのリンク"),
+    ("--link-visited", "--info-bg", "注釈ブロックの訪問済みのリンク"),
+    ("--muted", "--paper", "目次の開閉の印"), ("--accent", "--paper", "ディスクロージャーの印"),
 ]
 NON_TEXT_PAIRS = [
-    ("--border", "--paper", "入力欄・注記の枠"), ("--border", "--bg", "入力欄・注記の枠（地）"),
+    ("--border", "--paper", "入力欄・チップの枠"), ("--border", "--bg", "入力欄の枠（地）"),
+    ("--info-border", "--info-bg", "注釈ブロックの枠"), ("--info-border", "--paper", "注釈ブロックの枠（外側）"),
+    ("--ok", "--ok-bg", "チップの枠（正例・追加）"), ("--ng", "--ng-bg", "チップの枠（負例・削除）"),
+    ("--warn", "--warn-bg", "チップの枠（変更）"),
 ]
 
 
