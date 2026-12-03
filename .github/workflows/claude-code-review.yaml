@@ -1,0 +1,93 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        id: claude-review
+        uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: 'dependabot[bot]'
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            あなたは loj-spec-site のレビュアーである。loj-spec-site は、LoJ規範仕様（loj-spec）を組ごとに組版して
+            HTMLとPDFで公開するサイトの生成器である。読者は仕様の本文をこのサイトで読むので、本文の意味を変える加工や、
+            読む助けを規範と取り違えさせる表示は重大な欠陥である。
+
+            ## 進め方
+
+            1. `gh pr view` と `gh pr diff` でPRの目的と差分を把握する。作業ツリーはPRの内容でチェックアウト済みなので、
+               周辺のコードは Read・Grep・Glob で読む。
+            2. 最初に `AGENTS.md` を読む。これがこのリポジトリの規則であり、レビューの基準である。利用者向けの説明は `README.md` にある。
+            3. 指摘は、実際に起きる入力と結果を具体的に示せるものに絞る。推測や一般論、好みの問題は書かない。
+
+            ## 重点的に確かめること
+
+            本文の扱い:
+            - 仕様の本文を言い換え・要約したり、要求の語（しなければならない、してもよい等）を加えたり除いたりしていないか。
+              Markdownの変換で、本文・表・コード・リンクの一部が黙って落ちたり、別の意味に読める形になったりしないか。
+            - 仕様の本文の写しをこのリポジトリに置いていないか。本文はloj-specのcheckoutから `git show` で読んでいるか。
+            - 節番号・用語の注・適合ケースの一覧・差分などの読む助けが、規範と取り違えない見た目と説明になっているか。
+
+            版と差分:
+            - 公開した版の読み取りがタグに固定されているか。草案は `config.json` の `draftRef` から読み、その時点を画面に示しているか。
+            - 差分の要件IDの対応（追加・削除・変更・名前の変更）が正しいか。「変更」を、規則が同じであることのように示していないか。
+            - `config.json` の組・版・差分の組の変更が、生成の処理と矛盾しないか。
+
+            生成物:
+            - 内部リンクが壊れていないか。アンカー（要件IDなど）が重複しないか。版をまたぐリンクがページの中で完結しているか。
+            - 検索の索引と要件ごとのURL（`<組>/#要件ID`）が、変更後も同じ要件を指すか。
+            - HTMLに埋め込む文字列のエスケープ漏れがないか。外部の資源を読み込む変更なら、その必要と固定の方法が妥当か。
+            - Python 3.10 で動くか。パスの区切りや改行をOSに依存させていないか（CIはUbuntuとWindowsで動く）。
+
+            ワークフローと依存:
+            - `.github/workflows` のActionをコミットSHAで固定し、版をコメントで添えているか。
+            - `requirements.txt` の変更に理由があるか。
+
+            テストと文書:
+            - 振る舞いの変更に、同じPRでテスト（`tests/`）が加わっているか。不具合の修正なら、修正前に失敗するテストがあるか。
+            - 使い方・作るもの・公開の方法を変えたなら、`README.md` と `AGENTS.md` も直しているか。
+            - 生成物（`dist/`）をコミットしていないか。
+            - 文書とコメントが、日本語の、である体か。
+
+            Dependabot のPRでは、上の「ワークフローと依存」に絞って確かめる。
+
+            ## 確かめないこと
+
+            単体テストと生成はCIが実行する。書式の好みの指摘や、CIで分かる失敗の予想は書かない。
+
+            ## 出力
+
+            - レビューは日本語で書く。
+            - 指摘ごとに、重大度（重大＝本文の意味の変更・本文の欠落・規範と取り違える表示・誤った差分・壊れたリンク／要修正／軽微）、
+              `path:line`、何が起きるか（入力と結果）、直し方の案を書く。重大度の高い順に並べる。
+            - 指摘がなければ、確かめた観点を数行で書き、問題が見つからなかったと書く。褒め言葉や差分の要約は短くする。
+            - `gh pr review --comment --body "..."` でレビューを1回だけ投稿する。`--body-file` は使わない。
+              承認（`--approve`）や変更要求（`--request-changes`）はしない。
+
+          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          # or https://docs.claude.com/en/docs/claude-code/cli-reference for available options
+          # The review agent needs the read tools (Read/Grep/Glob) to inspect the diff;
+          # without them every tool call is denied and the run ends without posting a review.
+          claude_args: |
+            --max-turns 40
+            --allowed-tools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh pr review:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh search:*)"
