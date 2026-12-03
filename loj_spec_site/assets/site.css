@@ -204,6 +204,8 @@ main { flex: 1; min-width: 0; max-width: 54em; margin: 0 auto; padding: 1.5em 2.
   border: 1px solid var(--info-border); border-left-width: calc(5 / 16 * 1rem); background: var(--info-bg); color: var(--ink);
   padding: 0.75rem 1rem 0.75rem 0.75rem; margin-bottom: 1.5rem; overflow-wrap: anywhere;
 }
+/* the title block of the PDF: the topbar is not printed, so the 組 and its version are said here */
+.print-title { display: none; }
 .notice-head { display: block; margin-bottom: 0.25rem; font-weight: 700; }  /* DADS notice block header */
 .chapter { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--border-radius-8); padding: 1.8em 2.2em 1.4em; margin: 0 0 2em; }
 .chap-head .crumb { font-size: var(--font-size-14); color: var(--muted); }
@@ -305,13 +307,18 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
     --ng: var(--color-primitive-red-1000); --ng-bg: var(--color-primitive-red-50);
   }
   body { font-size: 10pt; line-height: 1.7; }
-  .topbar, .sidebar, .scrim, .tip, .notice, .skip { display: none !important; }
+  .topbar, .sidebar, .scrim, .tip, .skip { display: none !important; }
+  .print-title { display: block; margin-bottom: 6mm; }
+  .print-title h1 { font-size: 20pt; line-height: 1.4; margin: 0; }
+  .print-title p { margin: 1mm 0 0; color: var(--muted); }
+  /* the PDF travels alone: it keeps the note that it is a typeset for reading, not the normative text */
+  .notice { break-inside: avoid; margin-bottom: 8mm; font-size: 9pt; }
   /* the PDF travels alone, so it keeps the note on the design's source */
   .site-foot { break-inside: avoid; font-size: 8pt; }
   .layout { padding: 0; display: block; }
   main { max-width: none; padding: 0; }
+  /* the title block and the note make the first page; every chapter starts a page of its own */
   .chapter { border: 0; padding: 0; margin: 0; break-before: page; }
-  .chapter:first-child { break-before: auto; }
   section h3 { break-after: avoid; }
   pre, tr { break-inside: avoid; }
   th { background: none; border-bottom: 1.5pt solid var(--ink); }

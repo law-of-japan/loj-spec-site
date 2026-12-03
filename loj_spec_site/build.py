@@ -394,12 +394,21 @@ def site_css():
     return "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("dads/tokens.css", "site.css"))
 
 
+def landing_item(b):
+    """One 組 on the landing page, as a DADS resource list item: the title links to its page, the PDF sits aside."""
+    e = lambda v: html.escape(str(v))
+    slug, name = e(b["slug"]), e(b["name"])
+    pdf = (f'<div class="resource-sub"><a href="{slug}/loj-{slug}.pdf" aria-label="{name}のPDF">PDF</a></div>'
+           if b.get("pdf") else "")
+    return (f'<li class="resource"><div class="resource-body"><div class="resource-contents">'
+            f'<h2 class="resource-title"><a href="{slug}/">{name}</a></h2>'
+            f'<p class="resource-label">タグ <code>{e(b["tag"])}</code></p>'
+            f'<p class="resource-support">要件 {e(b["requirements"])}件 · commit <code>{e(b["commit"])}</code>（{e(b["date"])}）</p>'
+            f'</div>{pdf}</div></li>')
+
+
 def write_landing(out, built, repo_url):
-    items = "".join(
-        f'<li><a href="{b["slug"]}/">{html.escape(b["name"])}</a> — タグ <code>{html.escape(b["tag"])}</code>'
-        f'（{b["commit"]}, {b["date"]}）· 要件 {b["requirements"]}件'
-        + (f' · <a href="{b["slug"]}/loj-{b["slug"]}.pdf">PDF</a>' if b.get("pdf") else "") + "</li>"
-        for b in built)
+    items = "".join(landing_item(b) for b in built)
     page = (ASSETS / "landing.html").read_text(encoding="utf-8")
     page = page.replace("{{CSS}}", site_css()).replace("{{FOOTER}}", FOOTER)
     page = page.replace("{{ITEMS}}", items).replace("{{REPO}}", repo_url)

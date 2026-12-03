@@ -8,10 +8,18 @@
   /* the landing page's own layout; colors and type come from site.css */
   body.landing main { max-width: 44em; padding: 3em 1.2em; }
   .landing h1 { font-size: var(--font-size-32); line-height: var(--line-height-140); margin: 0 0 0.3em; }
-  .landing .lead { color: var(--muted); }
-  .landing .combos { padding: 0; list-style: none; }
-  .landing .combos li { border-top: 1px solid var(--rule); padding: 0.8em 0; }
-  .landing .combos li > a:first-child { font-weight: 700; font-size: var(--font-size-18); margin-right: 0.4em; }
+  .landing .combos { display: grid; row-gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  /* DADS resource list, frame style, with an inline link in the title */
+  .resource { border: 1px solid var(--table-rule); border-radius: var(--border-radius-16); background: var(--paper); overflow-wrap: anywhere; }
+  .resource-body { display: flex; align-items: center; gap: 1rem; padding: 1rem; }
+  .resource-contents { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.25rem; line-height: var(--line-height-130); letter-spacing: 0; }
+  .resource-contents > * { margin: 0; }
+  .resource-label { order: -1; color: var(--muted); }
+  .resource-title { font-size: var(--font-size-20); line-height: var(--line-height-150); letter-spacing: 0.02em; }
+  .resource-title a { display: block; margin: -0.5rem 0; padding: 0.5rem 0; }
+  .resource-title a:focus-visible { margin: 0; padding: 0; }
+  .resource-support { color: var(--ink); }
+  .resource-sub { flex: none; line-height: var(--line-height-130); }
 </style>
 </head>
 <body class="landing">
@@ -20,7 +28,7 @@
   <p class="lead">LoJ（Law of Japan）は、日本法令をMarkdownとYAMLで記録するためのデータと、その規範仕様である。
   ここでは、組み合わせて使える版の組ごとに、仕様を読みやすく組版して示す。規範の正は
   <a href="{{REPO}}">loj-spec</a>のMarkdown・JSON Schema・EBNF・適合データであり、本サイトと食い違う場合はそちらに従う。</p>
-  <ul class="combos">{{ITEMS}}</ul>
+  <ul class="combos" aria-label="組の一覧">{{ITEMS}}</ul>
   {{FOOTER}}
 </main>
 </body>
