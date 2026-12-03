@@ -15,6 +15,7 @@
 | `loj_spec_site/build.py` | 生成の本体。組ごとのページ、検索の索引、PDF、入口のページを作る |
 | `loj_spec_site/diffs.py` | 要件IDで対応させた版の差分 |
 | `loj_spec_site/assets/` | ページの雛形、CSS、JavaScript |
+| `loj_spec_site/assets/dads/` | 取り込んだデジタル庁デザインシステムのトークン。編集しない |
 | `config.json` | 対象の組、各組の版、差分を取る版の組 |
 | `tests/` | 単体テスト |
 
@@ -35,4 +36,5 @@ python -m loj_spec_site.build --spec ../loj-spec --out dist
 - 要件IDは版ごとに意味を持つ。差分の「変更」は、同じ番号の規則の本文の違いを示すだけであり、規則が同じであることを意味しない。
 - 公開した版の読み取りはタグに固定する。草案は`config.json`の`draftRef`（既定は`origin/main`）から読み、その時点を画面に示す。
 - GitHub Actionsのactionは、commitのSHAで固定し、版をコメントで添える。
+- 色は`site.css`の意味の変数（`--ink`、`--accent`など）で書き、値はDADSのトークンを参照する。色の値を直に書かない。意味の変数を足したら、暗い配色にも値を与え、`tests/test_contrast.py`の組に加える。
 - 日本語で、である体で書く。
