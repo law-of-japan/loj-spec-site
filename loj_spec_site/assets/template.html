@@ -9,7 +9,7 @@
 <body>
 <a class="skip" href="#main">本文へ移動</a>
 <header class="topbar">
-  <button class="menu" aria-label="目次を開く" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <button class="menu" type="button" aria-controls="sidebar" aria-expanded="false"><span class="menu-icon open" aria-hidden="true"></span><span class="menu-icon close" aria-hidden="true"></span><span class="menu-label">目次</span></button>
   <a class="brand" href="../">LoJ 規範仕様</a>
   <span class="kumi">{{KUMI}}</span>
   <span class="ver">タグ <code>{{TAG}}</code> · <code>{{COMMIT}}</code> · {{DATE}} · <a href="{{PDF}}">PDF</a></span>
@@ -22,6 +22,7 @@
     <div id="results" class="results" hidden></div>
     <ul id="toc" class="toc">{{NAV}}</ul>
   </nav>
+  <div class="scrim" aria-hidden="true"></div>
   <main id="main" tabindex="-1">
     <div class="notice">本ページはタグ <code>{{TAG}}</code> 時点のMarkdownを組版したもので、規範の正は<a class="ext" target="_blank" href="{{REPO}}/tree/{{TAG}}/spec">元のMarkdown</a>・JSON Schema・EBNF・適合データである。節番号・用語の注・適合ケースの一覧は本ページで付けた補助であり、規範ではない。</div>
     {{MAIN}}
