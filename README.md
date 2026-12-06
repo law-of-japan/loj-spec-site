@@ -49,6 +49,8 @@ python -m loj_spec_site.build --spec ../loj-spec --out dist
 python -m unittest discover -s tests -v
 ```
 
+- 配色の振る舞いを確かめるテスト（`tests/test_theme.py`）はブラウザを使う。ブラウザが無いときやDOMの読み取りが使えないときは、そのテストだけ自動的に止まる。ブラウザを選ぶときは `LOJ_THEME_BROWSER` に実行ファイルのパスを指定できる。
+
 ## 公開
 
 [Pages](.github/workflows/pages.yml) のワークフローが、`main`への変更のとき、毎日1回、手動の実行のときに、サイトを作ってGitHub Pagesに公開する。草案の差分を新しく保つため、毎日作り直す。

@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoJ規範仕様</title>
+<script>{{THEME}}</script>
 <style>{{CSS}}
   /* the landing page's own layout; colors and type come from site.css */
   body.landing main { max-width: 44em; padding: 3em 1.2em; }
+  .landing .page-controls { display: flex; justify-content: flex-end; gap: 0.75rem; margin: 0; }
+  .landing .theme { margin-left: 0; }
   .landing h1 { font-size: var(--font-size-32); line-height: var(--line-height-140); margin: 0 0 0.3em; }
   .landing .combos { display: grid; row-gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
   /* DADS resource list, frame style, with an inline link in the title */
@@ -24,6 +27,8 @@
 </head>
 <body class="landing">
 <main id="main">
+  <p class="page-controls"><button id="theme-toggle" class="theme ghost" type="button" aria-label="テーマ：表示の配色を切り替える"><span class="ticon ticon-moon" aria-hidden="true"></span><span class="ticon ticon-sun" aria-hidden="true"></span><span class="theme-text">テーマ</span></button></p>
+  <script>window.lojTheme.connectAll();</script>
   <h1>LoJ 規範仕様</h1>
   <p class="lead">LoJ（Law of Japan）は、日本法令をMarkdownとYAMLで記録するためのデータと、その規範仕様である。
   ここでは、組み合わせて使える版の組ごとに、仕様を読みやすく組版して示す。規範の正は

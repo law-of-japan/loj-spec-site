@@ -73,6 +73,16 @@ def keywords(h):
     return "".join(p if p.startswith("<") else KEYWORDS.sub(r'<span class="kw">\1</span>', p) for p in parts)
 
 
+def glossary_row_ids(inner, row_ids):
+    def repl(mo):
+        name = mo.group(1)
+        if name in row_ids:
+            return f'<tr id="{row_ids[name]}">\n<td>{name}</td>'
+        return mo.group(0)
+
+    return re.sub(r"<tr>\n<td>([^<]*)</td>", repl, inner)
+
+
 def find_browser(explicit=None):
     if explicit:
         return explicit
@@ -310,9 +320,7 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
                     head_html = (f'<h3><span class="secno">{sec_no}</span>'
                                  f'<a class="plink" href="#{sid}">{html.escape(name)}</a></h3>')
                     if d is glossary:
-                        body = re.sub(r"<tr>\n<td>([^<]*)</td>",
-                                      lambda mo: f'<tr id="{row_ids.get(mo.group(1), "")}">\n<td>{mo.group(1)}</td>',
-                                      inner)
+                        body = glossary_row_ids(inner, row_ids)
                     else:
                         body = keywords(add_terms(inner) if d.part else inner)
                     pieces.append(f'<section class="sec" id="{sid}">{head_html}{body}</section>')
@@ -370,6 +378,7 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
     page = (ASSETS / "template.html").read_text(encoding="utf-8")
     for k, v in {
         "{{CSS}}": site_css(),
+        "{{THEME}}": (ASSETS / "theme.js").read_text(encoding="utf-8"),
         "{{FOOTER}}": FOOTER,
         "{{JS}}": (ASSETS / "site.js").read_text(encoding="utf-8"),
         "{{NAV}}": "".join(nav),
@@ -410,7 +419,8 @@ def landing_item(b):
 def write_landing(out, built, repo_url):
     items = "".join(landing_item(b) for b in built)
     page = (ASSETS / "landing.html").read_text(encoding="utf-8")
-    page = page.replace("{{CSS}}", site_css()).replace("{{FOOTER}}", FOOTER)
+    page = page.replace("{{CSS}}", site_css()).replace("{{THEME}}", (ASSETS / "theme.js").read_text(encoding="utf-8"))
+    page = page.replace("{{FOOTER}}", FOOTER)
     page = page.replace("{{ITEMS}}", items).replace("{{REPO}}", repo_url)
     (out / "index.html").write_text(page, encoding="utf-8")
 

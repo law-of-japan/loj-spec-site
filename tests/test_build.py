@@ -37,6 +37,12 @@ class LandingTest(unittest.TestCase):
         self.assertIn("--ink:", page)                         # site.css
         self.assertIn('class="site-foot"', page)
         self.assertIn('href="kumi1/"', page)
+        self.assertIn('<button id="theme-toggle"', page)
+        self.assertIn('class="page-controls"', page)
+        self.assertIn('"loj-theme"', page)
+        self.assertIn('aria-label="テーマ：', page)
+        self.assertIn('<span class="theme-text">テーマ</span>', page)
+        self.assertNotIn('aria-pressed=', page)
 
     def test_landing_item_is_a_resource_list_item(self):
         item = build.landing_item({"slug": "kumi1", "name": "組1", "tag": "loj/v1alpha2", "commit": "abc1234",
@@ -55,6 +61,15 @@ class LandingTest(unittest.TestCase):
         self.assertIn("&lt;組&gt;", item)
         self.assertIn('href="a&amp;b/"', item)
         self.assertIn("x&quot;y", item)
+
+
+class GlossaryRowIdsTest(unittest.TestCase):
+    def test_only_named_rows_get_an_id(self):
+        inner = "<tr>\n<td>既知</td>\n</tr>\n<tr>\n<td>不明</td>\n</tr>"
+        out = build.glossary_row_ids(inner, {"既知": "gloss-both"})
+        self.assertIn('<tr id="gloss-both">\n<td>既知</td>', out)
+        self.assertIn("<tr>\n<td>不明</td>", out)
+        self.assertNotIn('id=""', out)
 
 
 class TemplateTest(unittest.TestCase):
