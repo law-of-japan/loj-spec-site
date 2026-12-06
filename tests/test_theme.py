@@ -207,7 +207,7 @@ class ThemeBehavior(unittest.TestCase):
         self.assert_probe_state(out, "dark", "true")
 
     def test_click_after_storage_event_switches_once(self):
-        # a storage event connects the buttons again: one click must still switch the scheme once
+        # storageイベントでボタンが再び接続されても、1回の押下では1回だけ切り替わる
         out = self.dump_custom(combine(media("true"), mutable_storage("null")),
                                extra=combine(dispatch_stored("null"), click_probe(1)))
         self.assert_probe_base(out)
