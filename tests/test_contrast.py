@@ -118,12 +118,15 @@ TEXT_PAIRS = [
     ("--ink", "--info-bg", "注釈ブロックの文字"), ("--link", "--info-bg", "注釈ブロックのリンク"),
     ("--link-visited", "--info-bg", "注釈ブロックの訪問済みのリンク"),
     ("--muted", "--paper", "目次の開閉の印"), ("--accent", "--paper", "ディスクロージャーの印"),
+    ("--button", "--paper", "ボタンの文字"), ("--button-hover", "--button-hover-bg", "ボタンの文字（hover）"),
+    ("--button-active", "--button-active-bg", "ボタンの文字（押下）"),
 ]
 NON_TEXT_PAIRS = [
     ("--border", "--paper", "入力欄・チップの枠"), ("--border", "--bg", "入力欄の枠（地）"),
     ("--info-border", "--info-bg", "注釈ブロックの枠"), ("--info-border", "--paper", "注釈ブロックの枠（外側）"),
     ("--ok", "--ok-bg", "チップの枠（正例・追加）"), ("--ng", "--ng-bg", "チップの枠（負例・削除）"),
     ("--warn", "--warn-bg", "チップの枠（変更）"),
+    ("--button", "--paper", "ボタンの枠（ヘッダー）"), ("--button", "--bg", "ボタンの枠（入口のページの地）"),
 ]
 
 
