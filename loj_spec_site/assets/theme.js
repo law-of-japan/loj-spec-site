@@ -2,20 +2,23 @@
   const KEY = "loj-theme";
   const root = document.documentElement;
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  let memory = null;
 
   function stored() {
     try {
       const value = localStorage.getItem(KEY);
-      return value === "dark" || value === "light" ? value : null;
+      return value === "dark" || value === "light" ? value : memory;
     } catch (e) {
-      return null;
+      return memory;
     }
   }
 
   function save(mode) {
     try {
       localStorage.setItem(KEY, mode);
+      memory = null;
     } catch (e) {
+      memory = mode;
     }
   }
 
@@ -35,7 +38,6 @@
   function state(button) {
     const dark = isDark();
     button.setAttribute("aria-pressed", String(dark));
-    button.setAttribute("aria-label", `テーマ：${dark ? "ライトにする" : "ダークにする"}`);
   }
 
   function connect(button) {

@@ -63,6 +63,15 @@ class LandingTest(unittest.TestCase):
         self.assertIn("x&quot;y", item)
 
 
+class GlossaryRowIdsTest(unittest.TestCase):
+    def test_only_named_rows_get_an_id(self):
+        inner = "<tr>\n<td>既知</td>\n</tr>\n<tr>\n<td>不明</td>\n</tr>"
+        out = build.glossary_row_ids(inner, {"既知": "gloss-both"})
+        self.assertIn('<tr id="gloss-both">\n<td>既知</td>', out)
+        self.assertIn("<tr>\n<td>不明</td>", out)
+        self.assertNotIn('id=""', out)
+
+
 class TemplateTest(unittest.TestCase):
     def test_every_placeholder_of_the_page_template_is_filled(self):
         # build_combination fills the template from this set of keys; keep them in step
