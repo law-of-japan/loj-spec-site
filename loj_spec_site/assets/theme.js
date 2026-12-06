@@ -41,7 +41,7 @@
   }
 
   function connect(button) {
-    if (!button || button.dataset.themeConnected) return;
+    if (!button || "themeConnected" in button.dataset) return;  // the mark is "", which is falsy
     button.dataset.themeConnected = "";
     state(button);
     button.addEventListener("click", () => {
