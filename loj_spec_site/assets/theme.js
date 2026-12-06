@@ -53,8 +53,6 @@
     document.querySelectorAll(".theme").forEach(connect);
   }
 
-  // a page may include this file twice: the second time, it binds the controls that have just been parsed.
-  // The choice is applied before the CSS paints; with no explicit choice, it follows the system.
   root.setAttribute("data-js", "");
   apply(stored());
   window.lojTheme = { connect, connectAll };
@@ -66,6 +64,16 @@
         connectAll();
         document.querySelectorAll(".theme").forEach(state);
       }
+    });
+  }
+
+  if (!window.lojThemeWatchedStorage) {
+    window.lojThemeWatchedStorage = true;
+    window.addEventListener("storage", (event) => {
+      if (event.key !== KEY) return;
+      apply(stored());
+      connectAll();
+      document.querySelectorAll(".theme").forEach(state);
     });
   }
 

@@ -170,7 +170,7 @@ button.ghost {
 }
 @media (hover: hover) { button.ghost:hover { background: var(--hover-bg); text-decoration: underline; text-underline-offset: calc(3 / 16 * 1rem); } }
 
-.menu {  /* DADS hamburger menu button: an icon with its text label; a ghost text button */
+button.menu {  /* DADS hamburger menu button: an icon with its text label; a ghost text button */
   display: none; align-items: center; column-gap: 0.25rem;
 }
 .menu-icon, .menu[aria-expanded="true"] .menu-icon.close { display: block; }
@@ -337,7 +337,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* narrow screens */
 @media (max-width: 900px) {
-  .menu { display: flex; }
+  button.menu { display: flex; }
   .ver { display: none; }
   /* DADS drawer (left): over the page with a scrim; hidden from the keyboard while closed */
   .sidebar {
