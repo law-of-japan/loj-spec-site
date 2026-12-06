@@ -13,16 +13,41 @@ TOKENS = (ASSETS / "dads" / "tokens.css").read_text(encoding="utf-8")
 SITE = (ASSETS / "site.css").read_text(encoding="utf-8")
 
 DARK = "@media screen and (prefers-color-scheme: dark)"
-DECL = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
+SYSTEM_DARK = 'html:not([data-theme="light"]) {'
+EXPLICIT_DARK = 'html[data-theme="dark"] {'
+DECL = re.compile(r"(--[\w-]+|[A-Za-z][-\w]*)\s*:\s*([^;]*)")
+BLOCK = re.compile(r"\{([^}]*)\}")
 VAR = re.compile(r"^var\((--[\w-]+)\)$")
 
 
+def _strip_comments(block):
+    return re.sub(r"/\*.*?\*/", "", block, flags=re.S)
+
+
 def declarations(block):
-    return {k: v.strip() for k, v in DECL.findall(re.sub(r"/\*.*?\*/", "", block, flags=re.S))}
+    return {k.strip(): v.strip() for k, v in DECL.findall(_strip_comments(block)) if k.startswith("--")}
+
+
+def all_declarations(block):
+    return {k.strip(): v.strip() for k, v in DECL.findall(_strip_comments(block))}
+
+
+def first_block(css, start=0):
+    m = BLOCK.search(css, start)
+    if m is None:
+        raise ValueError(f"no declaration block at or after offset {start}")
+    return m.group(1)
+
+
+def selector_block(css, selector):
+    marker = css.index(selector) + len(selector) - 1
+    return first_block(css, marker)
 
 
 def root_block(css, start=0):
     m = re.compile(r":root\s*\{([^}]*)\}").search(css, start)
+    if m is None:
+        raise ValueError(f"no :root block at or after offset {start}")
     return m.group(1)
 
 
@@ -30,9 +55,17 @@ def scheme(dark):
     tokens = declarations(root_block(TOKENS))
     roles = declarations(root_block(SITE))
     if dark:
-        at = SITE.index(DARK)
-        roles.update(declarations(root_block(SITE, at)))
+        roles.update(declarations(selector_block(SITE, SYSTEM_DARK)))
+        roles.update(declarations(selector_block(SITE, EXPLICIT_DARK)))
     return {**tokens, **roles}
+
+
+def media_query_at(css, pos):
+    at = css.rfind("@media", 0, pos)
+    if at < 0:
+        return None
+    brace = css.index("{", at)
+    return re.sub(r"\s+", " ", css[at + len("@media"):brace]).strip()
 
 
 def resolve(env, name, seen=()):
@@ -115,10 +148,19 @@ class ContrastTest(unittest.TestCase):
 
     def test_dark_scheme_overrides_every_color_role(self):
         light = declarations(root_block(SITE))
-        dark = declarations(root_block(SITE, SITE.index(DARK)))
+        system = declarations(selector_block(SITE, SYSTEM_DARK))
+        explicit = declarations(selector_block(SITE, EXPLICIT_DARK))
         fixed = {"--focus-ring", "--focus-outline"}  # DADS: never changed
         colors = {k for k, v in light.items() if "color" in v} - fixed
-        self.assertEqual(sorted(colors - dark.keys()), [])
+        for name, dark in (("system", system), ("explicit", explicit)):
+            with self.subTest(dark_scheme=name):
+                self.assertEqual(sorted(colors - dark.keys()), [])
+
+    def test_dark_scheme_blocks_declare_the_same_values(self):
+        system = all_declarations(selector_block(SITE, SYSTEM_DARK))
+        explicit = all_declarations(selector_block(SITE, EXPLICIT_DARK))
+        self.assertNotEqual({}, system)
+        self.assertEqual(system, explicit)
 
     def test_every_token_used_exists(self):
         tokens = declarations(root_block(TOKENS))
@@ -129,13 +171,22 @@ class ContrastTest(unittest.TestCase):
                 self.assertEqual(sorted(used - tokens.keys()), [])
 
     def test_dark_scheme_is_for_screens_only(self):
-        # printing from a dark browser must still give the light scheme on paper
+        # 印刷時は常に明るい配色を使うので、暗色指定は画面専用メディア内だけに入れる
         queries = re.findall(r"@media[^{]*prefers-color-scheme:\s*dark[^{]*\{", SITE)
         self.assertEqual([q for q in queries if not q.startswith(DARK)], [])
+        self.assertIn(SYSTEM_DARK, SITE)
+        self.assertIn(EXPLICIT_DARK, SITE)
+        bad = []
+        for selector in (SYSTEM_DARK, EXPLICIT_DARK):
+            for m in re.finditer(re.escape(selector), SITE):
+                query = media_query_at(SITE, m.start()) or ""
+                if not query.startswith("screen") or "print" in query:
+                    bad.append((SITE[m.start(): m.start() + len(selector)].strip(), query))
+        self.assertEqual([], bad)
 
     def test_no_raw_color_values(self):
         # colors are written by role and resolved through the tokens, so that the tests above see them
-        for name in ("site.css", "landing.html", "template.html"):
+        for name in ("site.css", "landing.html", "template.html", "theme.js"):
             text = (ASSETS / name).read_text(encoding="utf-8")
             with self.subTest(file=name):
                 self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(", text), [])

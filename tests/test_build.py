@@ -37,6 +37,12 @@ class LandingTest(unittest.TestCase):
         self.assertIn("--ink:", page)                         # site.css
         self.assertIn('class="site-foot"', page)
         self.assertIn('href="kumi1/"', page)
+        self.assertIn('<button id="theme-toggle"', page)
+        self.assertIn('class="page-controls"', page)
+        self.assertIn('"loj-theme"', page)
+        self.assertIn('aria-label="テーマ：', page)
+        self.assertIn('<span class="theme-text">テーマ</span>', page)
+        self.assertNotIn('aria-pressed=', page)
 
     def test_landing_item_is_a_resource_list_item(self):
         item = build.landing_item({"slug": "kumi1", "name": "組1", "tag": "loj/v1alpha2", "commit": "abc1234",
