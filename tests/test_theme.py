@@ -206,6 +206,13 @@ class ThemeBehavior(unittest.TestCase):
         self.assert_probe_base(out)
         self.assert_probe_state(out, "dark", "true")
 
+    def test_click_after_storage_event_switches_once(self):
+        # storageイベントでボタンが再び接続されても、1回の押下では1回だけ切り替わる
+        out = self.dump_custom(combine(media("true"), mutable_storage("null")),
+                               extra=combine(dispatch_stored("null"), click_probe(1)))
+        self.assert_probe_base(out)
+        self.assert_probe_state(out, "light", "false", stored="light")
+
     def test_unavailable_storage_one_click_memory(self):
         out = self.dump_custom(combine(media("true"), unavailable_storage()), extra=click_probe(1))
         self.assert_probe_base(out)
