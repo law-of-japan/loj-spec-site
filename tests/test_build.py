@@ -41,7 +41,7 @@ class LandingTest(unittest.TestCase):
         self.assertIn('class="page-controls"', page)
         self.assertIn('"loj-theme"', page)
         self.assertIn('aria-label="テーマ：', page)
-        self.assertIn('<span class="theme-text">テーマ</span>', page)
+        self.assertNotIn('theme-text', page)  # the button shows the icon only
         self.assertNotIn('aria-pressed=', page)
 
     def test_theme_button_is_a_dads_outline_button(self):

@@ -9,7 +9,7 @@ from loj_spec_site import build
 
 
 RAW_THEME = (build.ASSETS / "theme.js").read_text(encoding="utf-8")
-BUTTON = "<button id='theme-toggle' class='theme button' data-type='outline' data-size='sm' type='button' aria-label='テーマ：表示の配色を切り替える'><span class='theme-text'>テーマ</span></button>"
+BUTTON = "<button id='theme-toggle' class='theme button' data-type='outline' data-size='sm' type='button' aria-label='テーマ：表示の配色を切り替える'></button>"
 STATIC_LABEL = "テーマ：表示の配色を切り替える"
 QUOTES = chr(34)
 RAW_KEY_MARK = "const KEY = " + QUOTES + "loj-theme" + QUOTES

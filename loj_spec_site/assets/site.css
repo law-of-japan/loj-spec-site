@@ -213,8 +213,10 @@ button.menu {  /* DADS hamburger menu button: an icon with its text label, witho
 
 /* the 配色の切替 button, shown only when the page's script runs (the scheme itself is pure CSS) */
 .theme { margin-left: 0.5em; }
+/* the button shows the icon only; its label is in aria-label. Same weight as .button[data-size="sm"], and later */
+.button.theme { min-width: calc(44 / 16 * 1rem); padding-inline: calc(8 / 16 * 1rem); }
 html:not([data-js]) .theme { display: none; }
-.ticon {  /* the button's icon (DADS button with an icon): decorative, its label is the text */
+.ticon {  /* the button's icon (DADS button with an icon): decorative, the button's label is its aria-label */
   flex-shrink: 0; width: 1.25rem; height: 1.25rem; background: currentcolor;
   -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
 }
@@ -381,9 +383,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
   main { padding: 1em 0.8em 5em; }
   .chapter { padding: 1.2em 1.1em; }
   .topbar { gap: 0.6em; padding: 0 0.6em; }
-  /* a narrow screen keeps the icon only; the button keeps its label in aria-label */
-  .topbar .theme-text { display: none; }
-  .topbar .theme { margin-left: 0; min-width: calc(44 / 16 * 1rem); padding-inline: calc(8 / 16 * 1rem); }
+  .topbar .theme { margin-left: 0; }
   /* the search field gives way first, so that the 配色の切替 stays inside a 360px wide screen */
   .search { min-width: 3.5rem; }
   .search input { padding: 0 0.75rem; }
