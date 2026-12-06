@@ -44,6 +44,19 @@ class LandingTest(unittest.TestCase):
         self.assertIn('<span class="theme-text">テーマ</span>', page)
         self.assertNotIn('aria-pressed=', page)
 
+    def test_theme_button_is_a_dads_outline_button(self):
+        # DADS button (ボタン), outline, sm; the same button on the landing page and on each 組's page
+        want = '<button id="theme-toggle" class="theme button" data-type="outline" data-size="sm" type="button"'
+        for name in ("landing.html", "template.html"):
+            text = (build.ASSETS / name).read_text(encoding="utf-8")
+            with self.subTest(page=name):
+                self.assertEqual(text.count(want), 1)
+                self.assertNotIn("ghost", text)
+        css = (build.ASSETS / "site.css").read_text(encoding="utf-8")
+        for rule in ('.button[data-type="outline"] {', '.button[data-size="sm"] {', '.button[data-size="sm"]::after {'):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, css)
+
     def test_landing_item_is_a_resource_list_item(self):
         item = build.landing_item({"slug": "kumi1", "name": "組1", "tag": "loj/v1alpha2", "commit": "abc1234",
                                    "date": "2026-12-03", "requirements": 153, "pdf": True})

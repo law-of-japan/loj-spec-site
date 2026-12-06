@@ -10,14 +10,14 @@
 <body>
 <a class="skip" href="#main">本文へ移動</a>
 <header class="topbar">
-  <button class="menu ghost" type="button" aria-controls="sidebar" aria-expanded="false"><span class="menu-icon open" aria-hidden="true"></span><span class="menu-icon close" aria-hidden="true"></span><span class="menu-label">目次</span></button>
+  <button class="menu" type="button" aria-controls="sidebar" aria-expanded="false"><span class="menu-icon open" aria-hidden="true"></span><span class="menu-icon close" aria-hidden="true"></span><span class="menu-label">目次</span></button>
   <a class="brand" href="../">LoJ 規範仕様</a>
   <span class="kumi">{{KUMI}}</span>
   <span class="ver">タグ <code>{{TAG}}</code> · <code>{{COMMIT}}</code> · {{DATE}} · <a href="{{PDF}}">PDF</a></span>
   <div class="search">
     <input id="q" type="search" placeholder="検索（要件ID・語）  /" autocomplete="off" aria-label="仕様を検索">
   </div>
-  <button id="theme-toggle" class="theme ghost" type="button" aria-label="テーマ：表示の配色を切り替える"><span class="ticon ticon-moon" aria-hidden="true"></span><span class="ticon ticon-sun" aria-hidden="true"></span><span class="theme-text">テーマ</span></button>
+  <button id="theme-toggle" class="theme button" data-type="outline" data-size="sm" type="button" aria-label="テーマ：表示の配色を切り替える"><span class="ticon ticon-moon" aria-hidden="true"></span><span class="ticon ticon-sun" aria-hidden="true"></span><span class="theme-text">テーマ</span></button>
 </header>
 <script>window.lojTheme.connectAll();</script>
 <div class="layout">
