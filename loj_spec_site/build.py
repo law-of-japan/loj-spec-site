@@ -492,14 +492,64 @@ def landing_item(b):
     versions = f'<p class="resource-support">{versions}</p>' if versions else ""
     return (f'<li class="resource"><div class="resource-body"><div class="resource-contents">'
             f'<h2 class="resource-title"><a href="{slug}/">{name}</a></h2>'
-            f'<p class="resource-label">タグ <code>{e(b["tag"])}</code></p>'
-            f'<p class="resource-support">要件 {e(b["requirements"])}件 · commit <code>{e(b["commit"])}</code>（{e(b["date"])}）</p>'
+            f'<p class="resource-label"><code>{e(b.get("loj", b["tag"]))}</code></p>'
+            f'<p class="resource-support">要件 {e(b["requirements"])}件 · タグ <code>{e(b["tag"])}</code> · commit <code>{e(b["commit"])}</code>（{e(b["date"])}）</p>'
             f'{versions}'
             f'</div>{pdf}</div></li>')
 
 
-def write_landing(out, built, repo_url):
-    items = "".join(landing_item(b) for b in built)
+def version_link(kind, version, states, repo_url):
+    """A version's text: a published one at its own tag, a draft on main."""
+    d = combos.directory(kind, version)
+    ref = "main" if states.get(d) == "草案" else f"{kind}/{version}"
+    return (f'<a class="ext" target="_blank" href="{html.escape(f"{repo_url}/tree/{ref}/{d}")}">'
+            f'<code>{html.escape(f"{kind}/{version}")}</code></a>')
+
+
+def pageless_item(combo, paged, states, repo_url):
+    """A 組 without a page. paged: [(row of the table, config entry)] of the 組 that have one.
+
+    It is described by what differs from the closest page, or, with no page of the same loj version,
+    by links to each of its versions."""
+    near = combos.nearest(combo, [row for row, _ in paged])
+    link = lambda kind, v: version_link(kind, v, states, repo_url)
+    label = lambda kind: combos.KINDS[kind][2]
+    if near is None:
+        text = "ページはない。各版の本文: " + "、".join(
+            f"{label(k)} {link(k, combo['versions'][k])}" for k in combos.KINDS if k in combo["versions"])
+    else:
+        entry = next(c for row, c in paged if row is near)
+        slug = html.escape(entry["slug"])
+        diffs_by_dirs = {frozenset((d["old"]["dir"], d["new"]["dir"])): d["key"] for d in entry.get("diffs", [])}
+        items = []
+        for kind, v in combos.differences(combo, near):
+            if v is None:
+                items.append(f"{label(kind)}を使わない")
+                continue
+            item = f"{label(kind)}が{link(kind, v)}"
+            old = near["versions"].get(kind)
+            key = old and diffs_by_dirs.get(frozenset((combos.directory(kind, old), combos.directory(kind, v))))
+            if key:
+                item += f'（<a href="{slug}/#diff-{html.escape(key)}">差分</a>）'
+            items.append(item)
+        text = f'ページはない。<a href="{slug}/">組{near["number"]}</a>との違い: ' + "、".join(items)
+    state = " · 草案" if combo["draft"] else ""
+    return (f'<li class="resource"><div class="resource-body"><div class="resource-contents">'
+            f'<h2 class="resource-title">組{combo["number"]}</h2>'
+            f'<p class="resource-label"><code>loj/{html.escape(combo["versions"]["loj"])}</code>{state}</p>'
+            f'<p class="resource-support">{text}</p></div></div></li>')
+
+
+def pageless_items(table, entries, states, repo_url):
+    """Every 組 of the table that has no page: published ones first, then drafts, each in table order."""
+    paged = [(table[c["number"]], c) for c in entries]
+    numbers = {c["number"] for c in entries}
+    rest = sorted((c for n, c in table.items() if n not in numbers), key=lambda c: c["draft"])
+    return "".join(pageless_item(c, paged, states, repo_url) for c in rest)
+
+
+def write_landing(out, built, repo_url, pageless=""):
+    items = "".join(landing_item(b) for b in built) + pageless
     page = (ASSETS / "landing.html").read_text(encoding="utf-8")
     page = page.replace("{{CSS}}", site_css()).replace("{{THEME}}", (ASSETS / "theme.js").read_text(encoding="utf-8"))
     page = page.replace("{{FOOTER}}", FOOTER)
@@ -553,10 +603,11 @@ def main(argv=None):
         if browser:
             print_pdf(browser, out / combo["slug"] / "index.html", out / combo["slug"] / f"loj-{combo['slug']}.pdf")
             info["pdf"] = True
+        info["loj"] = f"loj/{table[combo['number']]['versions']['loj']}"
         built.append(info)
         print(f"{info['name']}: {info['docs']} docs, {info['requirements']} requirements, "
               f"{info['terms']} terms" + (", PDF" if info.get("pdf") else ""))
-    write_landing(out, built, cfg["repoUrl"])
+    write_landing(out, built, cfg["repoUrl"], pageless_items(table, cfg["combinations"], states, cfg["repoUrl"]))
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
 
