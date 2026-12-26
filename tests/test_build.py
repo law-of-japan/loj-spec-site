@@ -83,10 +83,9 @@ class VersionStatesTest(unittest.TestCase):
               "| [v1alpha1](v1alpha1/01-overview.md)（`loj/v1alpha1`） | 凍結。内容を変えない | `loj/v1alpha2` |\n")
     STATES = {"spec/common/v1alpha2": "公開", "spec/v1alpha4": "草案", "spec/v1alpha1": "凍結"}
 
-    def config(self, ref="{draft}", new="spec/v1alpha4", title="（草案）", part="spec/common/v1alpha2",
-               draft_part="spec/v1alpha4"):
+    def config(self, ref="{draft}", new="spec/v1alpha4", title="（草案）", part="spec/common/v1alpha2"):
         return {"combinations": [{
-            "name": "組9", "parts": [{"dir": part}], "draftParts": [{"dir": draft_part}],
+            "name": "組9", "parts": [{"dir": part}],
             "diffs": [{"key": "d", "title": title, "note": "", "badge": {},
                        "old": {"ref": "{tag}", "dir": "spec/v1alpha1", "label": ""},
                        "new": {"ref": ref, "dir": new, "label": ""}}]}]}
@@ -105,7 +104,6 @@ class VersionStatesTest(unittest.TestCase):
             "draft read from a tag": self.config(ref="x"),
             "draft not called a draft": self.config(title=""),
             "draft as a chapter": self.config(part="spec/v1alpha4"),
-            "published version as a draft part": self.config(draft_part="spec/common/v1alpha2"),
             "unknown version": self.config(part="spec/v9"),
         }.items():
             with self.subTest(name), self.assertRaises(SystemExit):

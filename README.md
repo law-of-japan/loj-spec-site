@@ -53,7 +53,9 @@ python -m loj_spec_site.build --spec ../loj-spec --out dist
 - `dist/index.html` が入口、`dist/<組>/index.html` が組ごとのページ、`dist/<組>/loj-<組>.pdf` がPDFである。
 - PDFを作らないときは `--no-pdf` を付ける。ブラウザを指定するときは `--browser <実行ファイル>` を付ける。
 - 対象の組と差分の組は [config.json](config.json) で定める。入口には、書いた順（新しい組が先）に並ぶ。
-- 適合ケースのスイートがない版（`common/v1alpha2`）は、`conformance`を書かない。書いてあるのに`manifest.json`がなければ、生成は失敗する。
+- 組に含まれる版は`config.json`に書かず、loj-specの`main`の`spec/README.md`の対応表と、再構築報告・登録台帳の版の表から導く。組のタグの表には、後から加わった組がないためである。表を読めないとき、組の行がないとき、導いた版がタグにないときは、生成を止める。
+- 組を足すときに書くのは、番号（`number`）、URLの名前（`slug`）、組のすべての版を含むタグ（`tag`）、登録台帳の版（`registry`）である。登録台帳は、一つの組で読める版が複数あるので、載せる版を選んで書く。差分（`diffs`）は手で書く。
+- 適合ケースのスイートがない版は、`withoutSuite`に書く。書いていない版に`manifest.json`がないときも、書いた版にあるときも、生成を止める。
 - `config.json`での版の扱い（草案か、公開した版か）が、loj-specの`main`の`spec/README.md`にある版の状態と食い違うときは、生成を止める。草案が公開されたら、参照をタグに変え、「草案」の表示を除く。
 
 ## テスト
