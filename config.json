@@ -1,21 +1,13 @@
 {
   "repoUrl": "https://github.com/law-of-japan/loj-spec",
   "draftRef": "origin/main",
+  "withoutSuite": ["common/v1alpha2"],
   "combinations": [
     {
+      "number": 5,
       "slug": "kumi5",
-      "name": "組5",
       "tag": "loj/v1alpha3",
-      "parts": [
-        {"key": "common", "dir": "spec/common/v1alpha2", "label": "共通の要件"},
-        {"key": "loj", "dir": "spec/v1alpha3", "conformance": "conformance/v1alpha3", "label": "版パッケージ"},
-        {"key": "history", "dir": "spec/loj-history/v1alpha1", "conformance": "conformance/loj-history/v1alpha1", "label": "履歴マニフェスト"},
-        {"key": "glyphs", "dir": "spec/loj-glyphs/v1alpha2", "conformance": "conformance/loj-glyphs/v1alpha2", "label": "字体注記"},
-        {"key": "registry", "dir": "spec/loj-registry/v1alpha1", "conformance": "conformance/loj-registry/v1alpha1", "label": "登録台帳"}
-      ],
-      "draftParts": [
-        {"dir": "spec/loj-rebuild/v1alpha2", "label": "再構築"}
-      ],
+      "registry": "v1alpha1",
       "publishedFixes": true,
       "diffs": [
         {
@@ -84,19 +76,10 @@
       ]
     },
     {
+      "number": 3,
       "slug": "kumi3",
-      "name": "組3",
       "tag": "loj/v1alpha3",
-      "parts": [
-        {"key": "common", "dir": "spec/common/v1alpha2", "label": "共通の要件"},
-        {"key": "loj", "dir": "spec/v1alpha3", "conformance": "conformance/v1alpha3", "label": "版パッケージ"},
-        {"key": "history", "dir": "spec/loj-history/v1alpha1", "conformance": "conformance/loj-history/v1alpha1", "label": "履歴マニフェスト"},
-        {"key": "glyphs", "dir": "spec/loj-glyphs/v1alpha1", "conformance": "conformance/loj-glyphs/v1alpha1", "label": "字体注記"},
-        {"key": "registry", "dir": "spec/loj-registry/v1alpha1", "conformance": "conformance/loj-registry/v1alpha1", "label": "登録台帳"}
-      ],
-      "draftParts": [
-        {"dir": "spec/loj-rebuild/v1alpha2", "label": "再構築"}
-      ],
+      "registry": "v1alpha1",
       "publishedFixes": true,
       "diffs": [
         {
@@ -129,17 +112,10 @@
       ]
     },
     {
+      "number": 1,
       "slug": "kumi1",
-      "name": "組1",
       "tag": "loj/v1alpha2",
-      "parts": [
-        {"key": "common", "dir": "spec/common/v1alpha1", "conformance": "conformance/common/v1alpha1", "label": "共通の要件"},
-        {"key": "loj", "dir": "spec/v1alpha2", "conformance": "conformance/v1alpha2", "label": "版パッケージ"},
-        {"key": "history", "dir": "spec/loj-history/v1alpha1", "conformance": "conformance/loj-history/v1alpha1", "label": "履歴マニフェスト"},
-        {"key": "glyphs", "dir": "spec/loj-glyphs/v1alpha1", "conformance": "conformance/loj-glyphs/v1alpha1", "label": "字体注記"},
-        {"key": "registry", "dir": "spec/loj-registry/v1alpha1", "conformance": "conformance/loj-registry/v1alpha1", "label": "登録台帳"},
-        {"key": "rebuild", "dir": "spec/loj-rebuild/v1alpha1", "conformance": "conformance/loj-rebuild/v1alpha1", "label": "再構築"}
-      ],
+      "registry": "v1alpha1",
       "publishedFixes": true,
       "diffs": [
         {

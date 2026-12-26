@@ -13,10 +13,11 @@
 | 場所 | 内容 |
 |---|---|
 | `loj_spec_site/build.py` | 生成の本体。組ごとのページ、検索の索引、PDF、入口のページを作る |
+| `loj_spec_site/combos.py` | loj-specの対応表の読み取りと、組の版の導出 |
 | `loj_spec_site/diffs.py` | 要件IDで対応させた版の差分 |
 | `loj_spec_site/assets/` | ページの雛形、CSS、JavaScript |
 | `loj_spec_site/assets/dads/` | 取り込んだデジタル庁デザインシステムのトークン。編集しない |
-| `config.json` | 対象の組、各組の版、差分を取る版の組 |
+| `config.json` | 対象の組と読むタグ、差分を取る版の組 |
 | `tests/` | 単体テスト |
 
 ## 検査

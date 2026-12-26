@@ -20,7 +20,7 @@ from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
 
-from . import diffs
+from . import combos, diffs
 
 ASSETS = Path(__file__).parent / "assets"
 README = "spec/README.md"
@@ -45,6 +45,10 @@ class Spec:
 
     def ls_md(self, ref, d):
         return sorted(p for p in self.git("ls-tree", "--name-only", ref, f"{d}/").split() if p.endswith(".md"))
+
+    def has_path(self, ref, path):
+        return subprocess.run(["git", "-C", self.path, "cat-file", "-e", f"{ref}:{path}"],
+                              capture_output=True).returncode == 0
 
     def has_ref(self, ref):
         return subprocess.run(["git", "-C", self.path, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
@@ -144,9 +148,6 @@ def check_states(cfg, states):
         for p in combo["parts"]:
             if state(name, p["dir"]) == "草案":
                 errors.append(f"{name}: {p['dir']} は草案なので、ページの章にできない")
-        for p in combo.get("draftParts", []):
-            if state(name, p["dir"]) not in ("草案", None):
-                errors.append(f"{name}: {p['dir']} は草案でないので、draftPartsに置けない")
         for d in combo.get("diffs", []):
             where = f"{name}の差分 {d['key']}"
             has_draft = False
@@ -527,7 +528,17 @@ def main(argv=None):
     draft_ref = next((r for r in (cfg.get("draftRef", "origin/main"), "main", "HEAD") if spec.has_ref(r)), None)
     if draft_ref is None:
         sys.exit("no draft ref found in the loj-spec checkout")
-    check_states(cfg, version_states(spec.show(draft_ref, README)))
+    readme = spec.show(draft_ref, README)  # the tables are read from main: a tag's table lacks later 組
+    states = version_states(readme)
+    try:
+        table = combos.read(readme)
+        cfg["combinations"] = [combos.resolve(c, table, states, cfg.get("withoutSuite", []))
+                               for c in cfg["combinations"]]
+        for combo in cfg["combinations"]:
+            combos.check_tag(combo, spec)
+    except combos.TableError as e:
+        sys.exit(f"組の版を決められない: {e}")
+    check_states(cfg, states)
     out = Path(args.out)
     if out.exists():
         shutil.rmtree(out)
