@@ -76,6 +76,85 @@ class LandingTest(unittest.TestCase):
         self.assertIn("x&quot;y", item)
 
 
+class VersionStatesTest(unittest.TestCase):
+    README = ("| ディレクトリ | 対象 | schemaVersion | 状態 |\n|---|---|---|---|\n"
+              "| [common/v1alpha2](common/v1alpha2/01-overview.md) | 草案でない版 | なし（共通の型の版） | 公開 |\n"
+              "| [v1alpha4](v1alpha4/01-overview.md) | 印を加えた版 | `loj/v1alpha4` | 草案 |\n"
+              "| [v1alpha1](v1alpha1/01-overview.md)（`loj/v1alpha1`） | 凍結。内容を変えない | `loj/v1alpha2` |\n")
+    STATES = {"spec/common/v1alpha2": "公開", "spec/v1alpha4": "草案", "spec/v1alpha1": "凍結"}
+
+    def config(self, ref="{draft}", new="spec/v1alpha4", title="（草案）", part="spec/common/v1alpha2",
+               draft_part="spec/v1alpha4"):
+        return {"combinations": [{
+            "name": "組9", "parts": [{"dir": part}], "draftParts": [{"dir": draft_part}],
+            "diffs": [{"key": "d", "title": title, "note": "", "badge": {},
+                       "old": {"ref": "{tag}", "dir": "spec/v1alpha1", "label": ""},
+                       "new": {"ref": ref, "dir": new, "label": ""}}]}]}
+
+    def test_states_are_read_from_the_readme_tables(self):
+        self.assertEqual(build.version_states(self.README), self.STATES)
+
+    def test_matching_config_passes(self):
+        build.check_states(self.config(), self.STATES)
+        build.check_states(self.config(ref="x", new="spec/common/v1alpha2", title=""), self.STATES)
+
+    def test_mismatches_stop_the_build(self):
+        for name, cfg in {
+            "published version still read from main": self.config(new="spec/common/v1alpha2", title=""),
+            "published version still called a draft": self.config(ref="x", new="spec/common/v1alpha2"),
+            "draft read from a tag": self.config(ref="x"),
+            "draft not called a draft": self.config(title=""),
+            "draft as a chapter": self.config(part="spec/v1alpha4"),
+            "published version as a draft part": self.config(draft_part="spec/common/v1alpha2"),
+            "unknown version": self.config(part="spec/v9"),
+        }.items():
+            with self.subTest(name), self.assertRaises(SystemExit):
+                build.check_states(cfg, self.STATES)
+
+
+class FakeSpec:
+    """A checkout with one 組 of one kind, whose version has no conformance suite."""
+    files = {
+        "spec/README.md": "# 入口\n\n本文\n",
+        "docs/glossary.md": "# 用語集\n\n本文\n",
+        "spec/common/v1alpha2/01-overview.md": "# 共通\n\n前書き\n\n## CORE-01 構成\n\n本文\n",
+    }
+
+    def git(self, *args):
+        return "abc1234\n"
+
+    def show(self, ref, path):
+        return self.files[path]
+
+    def ls_md(self, ref, d):
+        return sorted(p for p in self.files if p.startswith(d + "/"))
+
+
+class CombinationTest(unittest.TestCase):
+    def build(self, **part):
+        combo = {"slug": "kumi9", "name": "組9", "tag": "t",
+                 "parts": [{"key": "common", "dir": "spec/common/v1alpha2", "label": "共通の要件", **part}],
+                 "draftParts": [{"dir": "spec/loj-rebuild/v1alpha2", "label": "再構築"}]}
+        with tempfile.TemporaryDirectory() as d:
+            info = build.build_combination(FakeSpec(), {"repoUrl": "https://example.invalid/s"}, combo, Path(d), "main")
+            return info, (Path(d) / "index.html").read_text(encoding="utf-8")
+
+    def test_version_without_a_suite(self):
+        info, page = self.build()
+        self.assertEqual(info["requirements"], 1)
+        self.assertIn('id="CORE-01"', page)
+        self.assertNotIn('<details class="cases">', page)
+
+    def test_named_suite_must_exist(self):
+        with self.assertRaises(KeyError):
+            self.build(conformance="conformance/common/v1alpha2")
+
+    def test_draft_part_is_linked_not_included(self):
+        _, page = self.build()
+        self.assertIn("草案の章は載せていない", page)
+        self.assertEqual(page.count('href="https://example.invalid/s/tree/main/spec/loj-rebuild/v1alpha2"'), 2)
+
+
 class GlossaryRowIdsTest(unittest.TestCase):
     def test_only_named_rows_get_an_id(self):
         inner = "<tr>\n<td>既知</td>\n</tr>\n<tr>\n<td>不明</td>\n</tr>"

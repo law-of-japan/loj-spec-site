@@ -3,6 +3,132 @@
   "draftRef": "origin/main",
   "combinations": [
     {
+      "slug": "kumi5",
+      "name": "組5",
+      "tag": "loj/v1alpha3",
+      "parts": [
+        {"key": "common", "dir": "spec/common/v1alpha2", "label": "共通の要件"},
+        {"key": "loj", "dir": "spec/v1alpha3", "conformance": "conformance/v1alpha3", "label": "版パッケージ"},
+        {"key": "history", "dir": "spec/loj-history/v1alpha1", "conformance": "conformance/loj-history/v1alpha1", "label": "履歴マニフェスト"},
+        {"key": "glyphs", "dir": "spec/loj-glyphs/v1alpha2", "conformance": "conformance/loj-glyphs/v1alpha2", "label": "字体注記"},
+        {"key": "registry", "dir": "spec/loj-registry/v1alpha1", "conformance": "conformance/loj-registry/v1alpha1", "label": "登録台帳"}
+      ],
+      "draftParts": [
+        {"dir": "spec/loj-rebuild/v1alpha2", "label": "再構築"}
+      ],
+      "publishedFixes": true,
+      "diffs": [
+        {
+          "key": "common-v1alpha1-v1alpha2",
+          "title": "共通の要件 v1alpha1 → v1alpha2",
+          "old": {"ref": "common/v1alpha1", "dir": "spec/common/v1alpha1", "label": "common/v1alpha1（組1）"},
+          "new": {"ref": "{tag}", "dir": "spec/common/v1alpha2", "label": "common/v1alpha2（組5）"},
+          "side": "new",
+          "badge": {"added": "v1alpha1から新設", "changed": "v1alpha1から変更", "renamed": "v1alpha1から名前の変更"},
+          "note": "組5の共通の要件と、組1の共通の要件の比較。"
+        },
+        {
+          "key": "loj-v1alpha2-v1alpha3",
+          "title": "版パッケージ v1alpha2 → v1alpha3",
+          "old": {"ref": "loj/v1alpha2", "dir": "spec/v1alpha2", "label": "loj/v1alpha2（組1）"},
+          "new": {"ref": "{tag}", "dir": "spec/v1alpha3", "label": "loj/v1alpha3（組5）"},
+          "side": "new",
+          "badge": {"added": "v1alpha2から新設", "changed": "v1alpha2から変更", "renamed": "v1alpha2から名前の変更"},
+          "note": "組5の版パッケージと、組1の版パッケージの比較。"
+        },
+        {
+          "key": "glyphs-v1alpha1-v1alpha2",
+          "title": "字体注記 v1alpha1 → v1alpha2",
+          "old": {"ref": "loj-glyphs/v1alpha1", "dir": "spec/loj-glyphs/v1alpha1", "label": "loj-glyphs/v1alpha1（組1・組3）"},
+          "new": {"ref": "loj-glyphs/v1alpha2", "dir": "spec/loj-glyphs/v1alpha2", "label": "loj-glyphs/v1alpha2（組5）"},
+          "side": "new",
+          "badge": {"added": "v1alpha1から新設", "changed": "v1alpha1から変更", "renamed": "v1alpha1から名前の変更"},
+          "note": "組5の字体注記と、組1・組3の字体注記の比較。組3と組5の違いは、字体注記の版だけである。"
+        },
+        {
+          "key": "common-v1alpha2-v1alpha3",
+          "title": "共通の要件 v1alpha2 → v1alpha3（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/common/v1alpha2", "label": "common/v1alpha2（組5）"},
+          "new": {"ref": "{draft}", "dir": "spec/common/v1alpha3", "label": "common/v1alpha3（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha3（草案）で変更", "renamed": "v1alpha3（草案）で名前の変更", "removed": "v1alpha3（草案）で削除"},
+          "note": "組11・組13（草案）の共通の要件との比較。草案は今後も変わりうる。"
+        },
+        {
+          "key": "loj-v1alpha3-v1alpha4",
+          "title": "版パッケージ v1alpha3 → v1alpha4（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/v1alpha3", "label": "loj/v1alpha3（組5）"},
+          "new": {"ref": "{draft}", "dir": "spec/v1alpha4", "label": "loj/v1alpha4（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha4（草案）で変更", "renamed": "v1alpha4（草案）で名前の変更", "removed": "v1alpha4（草案）で削除"},
+          "note": "組11・組13（草案）の版パッケージとの比較。草案は今後も変わりうる。"
+        },
+        {
+          "key": "history-v1alpha1-v1alpha2",
+          "title": "履歴マニフェスト v1alpha1 → v1alpha2（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/loj-history/v1alpha1", "label": "loj-history/v1alpha1（組5）"},
+          "new": {"ref": "{draft}", "dir": "spec/loj-history/v1alpha2", "label": "loj-history/v1alpha2（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha2（草案）で変更", "renamed": "v1alpha2（草案）で名前の変更", "removed": "v1alpha2（草案）で削除"},
+          "note": "組13（草案）の履歴マニフェストとの比較。草案は今後も変わりうる。"
+        },
+        {
+          "key": "glyphs-v1alpha2-v1alpha3",
+          "title": "字体注記 v1alpha2 → v1alpha3（草案）",
+          "old": {"ref": "{tag}", "dir": "spec/loj-glyphs/v1alpha2", "label": "loj-glyphs/v1alpha2（組5）"},
+          "new": {"ref": "{draft}", "dir": "spec/loj-glyphs/v1alpha3", "label": "loj-glyphs/v1alpha3（{draftLabel}）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha3（草案）で変更", "renamed": "v1alpha3（草案）で名前の変更", "removed": "v1alpha3（草案）で削除"},
+          "note": "組13（草案）の字体注記との比較。草案は今後も変わりうる。"
+        }
+      ]
+    },
+    {
+      "slug": "kumi3",
+      "name": "組3",
+      "tag": "loj/v1alpha3",
+      "parts": [
+        {"key": "common", "dir": "spec/common/v1alpha2", "label": "共通の要件"},
+        {"key": "loj", "dir": "spec/v1alpha3", "conformance": "conformance/v1alpha3", "label": "版パッケージ"},
+        {"key": "history", "dir": "spec/loj-history/v1alpha1", "conformance": "conformance/loj-history/v1alpha1", "label": "履歴マニフェスト"},
+        {"key": "glyphs", "dir": "spec/loj-glyphs/v1alpha1", "conformance": "conformance/loj-glyphs/v1alpha1", "label": "字体注記"},
+        {"key": "registry", "dir": "spec/loj-registry/v1alpha1", "conformance": "conformance/loj-registry/v1alpha1", "label": "登録台帳"}
+      ],
+      "draftParts": [
+        {"dir": "spec/loj-rebuild/v1alpha2", "label": "再構築"}
+      ],
+      "publishedFixes": true,
+      "diffs": [
+        {
+          "key": "common-v1alpha1-v1alpha2",
+          "title": "共通の要件 v1alpha1 → v1alpha2",
+          "old": {"ref": "common/v1alpha1", "dir": "spec/common/v1alpha1", "label": "common/v1alpha1（組1）"},
+          "new": {"ref": "{tag}", "dir": "spec/common/v1alpha2", "label": "common/v1alpha2（組3）"},
+          "side": "new",
+          "badge": {"added": "v1alpha1から新設", "changed": "v1alpha1から変更", "renamed": "v1alpha1から名前の変更"},
+          "note": "組3の共通の要件と、組1の共通の要件の比較。"
+        },
+        {
+          "key": "loj-v1alpha2-v1alpha3",
+          "title": "版パッケージ v1alpha2 → v1alpha3",
+          "old": {"ref": "loj/v1alpha2", "dir": "spec/v1alpha2", "label": "loj/v1alpha2（組1）"},
+          "new": {"ref": "{tag}", "dir": "spec/v1alpha3", "label": "loj/v1alpha3（組3）"},
+          "side": "new",
+          "badge": {"added": "v1alpha2から新設", "changed": "v1alpha2から変更", "renamed": "v1alpha2から名前の変更"},
+          "note": "組3の版パッケージと、組1の版パッケージの比較。"
+        },
+        {
+          "key": "glyphs-v1alpha1-v1alpha2",
+          "title": "字体注記 v1alpha1 → v1alpha2",
+          "old": {"ref": "loj-glyphs/v1alpha1", "dir": "spec/loj-glyphs/v1alpha1", "label": "loj-glyphs/v1alpha1（組3）"},
+          "new": {"ref": "loj-glyphs/v1alpha2", "dir": "spec/loj-glyphs/v1alpha2", "label": "loj-glyphs/v1alpha2（組5）"},
+          "side": "old",
+          "badge": {"changed": "v1alpha2で変更", "renamed": "v1alpha2で名前の変更", "removed": "v1alpha2で削除"},
+          "note": "組5の字体注記との比較。組3と組5の違いは、字体注記の版だけである。"
+        }
+      ]
+    },
+    {
       "slug": "kumi1",
       "name": "組1",
       "tag": "loj/v1alpha2",
@@ -17,7 +143,8 @@
       "publishedFixes": true,
       "diffs": [
         {
-          "key": "loj-v1alpha1-v1alpha2", "title": "版パッケージ v1alpha1 → v1alpha2",
+          "key": "loj-v1alpha1-v1alpha2",
+          "title": "版パッケージ v1alpha1 → v1alpha2",
           "old": {"ref": "{tag}", "dir": "spec/v1alpha1", "label": "loj/v1alpha1（凍結）"},
           "new": {"ref": "{tag}", "dir": "spec/v1alpha2", "label": "loj/v1alpha2（組1）"},
           "side": "new",
@@ -25,28 +152,31 @@
           "note": "組1の版パッケージと、その前の版の比較。本版はv1alpha1と互換を保証しない（BASIC-01）。"
         },
         {
-          "key": "loj-v1alpha2-v1alpha3", "title": "版パッケージ v1alpha2 → v1alpha3（草案）",
+          "key": "loj-v1alpha2-v1alpha3",
+          "title": "版パッケージ v1alpha2 → v1alpha3",
           "old": {"ref": "{tag}", "dir": "spec/v1alpha2", "label": "loj/v1alpha2（組1）"},
-          "new": {"ref": "{draft}", "dir": "spec/v1alpha3", "label": "loj/v1alpha3（{draftLabel}）"},
+          "new": {"ref": "loj/v1alpha3", "dir": "spec/v1alpha3", "label": "loj/v1alpha3（組3・組5）"},
           "side": "old",
-          "badge": {"changed": "v1alpha3（草案）で変更", "renamed": "v1alpha3（草案）で名前の変更", "removed": "v1alpha3（草案）で削除"},
-          "note": "組3（草案）の版パッケージとの比較。草案は今後も変わりうる。"
+          "badge": {"changed": "v1alpha3で変更", "renamed": "v1alpha3で名前の変更", "removed": "v1alpha3で削除"},
+          "note": "組3・組5の版パッケージとの比較。"
         },
         {
-          "key": "glyphs-v1alpha1-v1alpha2", "title": "字体注記 v1alpha1 → v1alpha2（草案）",
-          "old": {"ref": "{tag}", "dir": "spec/loj-glyphs/v1alpha1", "label": "loj-glyphs/v1alpha1（組1）"},
-          "new": {"ref": "{draft}", "dir": "spec/loj-glyphs/v1alpha2", "label": "loj-glyphs/v1alpha2（{draftLabel}）"},
+          "key": "glyphs-v1alpha1-v1alpha2",
+          "title": "字体注記 v1alpha1 → v1alpha2",
+          "old": {"ref": "loj-glyphs/v1alpha1", "dir": "spec/loj-glyphs/v1alpha1", "label": "loj-glyphs/v1alpha1（組1）"},
+          "new": {"ref": "loj-glyphs/v1alpha2", "dir": "spec/loj-glyphs/v1alpha2", "label": "loj-glyphs/v1alpha2（組4・組5）"},
           "side": "old",
-          "badge": {"changed": "v1alpha2（草案）で変更", "renamed": "v1alpha2（草案）で名前の変更", "removed": "v1alpha2（草案）で削除"},
-          "note": "組4（草案）の字体注記との比較。草案は今後も変わりうる。"
+          "badge": {"changed": "v1alpha2で変更", "renamed": "v1alpha2で名前の変更", "removed": "v1alpha2で削除"},
+          "note": "組4・組5の字体注記との比較。"
         },
         {
-          "key": "registry-v1alpha1-v1alpha2", "title": "登録台帳 v1alpha1 → v1alpha2（草案）",
+          "key": "registry-v1alpha1-v1alpha2",
+          "title": "登録台帳 v1alpha1 → v1alpha2",
           "old": {"ref": "{tag}", "dir": "spec/loj-registry/v1alpha1", "label": "loj-registry/v1alpha1（組1）"},
-          "new": {"ref": "{draft}", "dir": "spec/loj-registry/v1alpha2", "label": "loj-registry/v1alpha2（{draftLabel}）"},
+          "new": {"ref": "loj-registry/v1alpha2", "dir": "spec/loj-registry/v1alpha2", "label": "loj-registry/v1alpha2"},
           "side": "old",
-          "badge": {"changed": "v1alpha2（草案）で変更", "renamed": "v1alpha2（草案）で名前の変更", "removed": "v1alpha2（草案）で削除"},
-          "note": "組2（草案）の登録台帳との比較。草案は今後も変わりうる。"
+          "badge": {"changed": "v1alpha2で変更", "renamed": "v1alpha2で名前の変更", "removed": "v1alpha2で削除"},
+          "note": "名称（<code>names</code>）を加えた、登録台帳の次の版との比較。"
         }
       ]
     }
