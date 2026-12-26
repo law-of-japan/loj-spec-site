@@ -76,6 +76,56 @@ class LandingTest(unittest.TestCase):
         self.assertIn("x&quot;y", item)
 
 
+class PagelessTest(unittest.TestCase):
+    @staticmethod
+    def row(number, draft=False, **versions):
+        return {"number": number, "draft": draft, "versions": {k.replace("_", "-"): v for k, v in versions.items()}}
+
+    def setUp(self):
+        self.table = {c["number"]: c for c in (
+            self.row(1, common="v1", loj="v1", loj_glyphs="v1"),
+            self.row(11, draft=True, common="v2", loj="v3", loj_glyphs="v2"),
+            self.row(4, common="v1", loj="v1", loj_glyphs="v2"),
+            self.row(5, common="v1", loj="v2", loj_glyphs="v2"))}
+        self.entries = [
+            {"number": 5, "slug": "kumi5"},
+            {"number": 1, "slug": "kumi1", "diffs": [
+                {"key": "g", "old": {"dir": "spec/loj-glyphs/v1"}, "new": {"dir": "spec/loj-glyphs/v2"}}]}]
+        self.states = {"spec/v3": "草案", "spec/common/v2": "草案", "spec/loj-glyphs/v2": "公開"}
+
+    def items(self):
+        return build.pageless_items(self.table, self.entries, self.states, "https://example.invalid/s").split("</li>")[:-1]
+
+    def test_every_other_combination_is_listed_published_first(self):
+        items = self.items()
+        self.assertEqual(len(items), 2)
+        self.assertIn(">組4</h2>", items[0])
+        self.assertNotIn("草案", items[0])
+        self.assertIn(">組11</h2>", items[1])
+        self.assertIn("草案", items[1])
+
+    def test_only_the_differences_from_the_nearest_page(self):
+        item = self.items()[0]
+        self.assertIn('<a href="kumi1/">組1</a>との違い: 字体注記が', item)
+        self.assertIn('href="https://example.invalid/s/tree/loj-glyphs/v2/spec/loj-glyphs/v2"', item)
+        self.assertIn('<a href="kumi1/#diff-g">差分</a>', item)
+        self.assertNotIn("共通の要件", item)
+
+    def test_without_a_page_of_the_same_loj_version_every_version_is_linked(self):
+        item = self.items()[1]
+        self.assertNotIn("との違い", item)
+        self.assertIn('href="https://example.invalid/s/tree/main/spec/v3"', item)
+        self.assertIn('href="https://example.invalid/s/tree/main/spec/common/v2"', item)
+        self.assertIn('href="https://example.invalid/s/tree/loj-glyphs/v2/spec/loj-glyphs/v2"', item)
+
+    def test_a_kind_only_one_side_uses(self):
+        self.table[4]["versions"]["loj-collation"] = "v1"
+        del self.table[4]["versions"]["loj-glyphs"]
+        item = self.items()[0]
+        self.assertIn("字体注記を使わない", item)
+        self.assertIn("照合記録が", item)
+
+
 class VersionStatesTest(unittest.TestCase):
     README = ("| ディレクトリ | 対象 | schemaVersion | 状態 |\n|---|---|---|---|\n"
               "| [common/v1alpha2](common/v1alpha2/01-overview.md) | 草案でない版 | なし（共通の型の版） | 公開 |\n"

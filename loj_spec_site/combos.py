@@ -135,3 +135,15 @@ def check_tag(combo, spec):
         manifest = p["dir"].replace("spec/", "conformance/", 1) + "/manifest.json"
         if spec.has_path(tag, manifest) != ("conformance" in p):
             raise TableError(f"{combo['name']}: タグ{tag}の{manifest}の有無が、config.jsonのwithoutSuiteと食い違う")
+
+
+def differences(combo, other):
+    """The kinds whose version differs between two rows of the table -> [(kind, combo's version or None)]."""
+    a, b = combo["versions"], other["versions"]
+    return [(k, a.get(k)) for k in KINDS if a.get(k) != b.get(k)]
+
+
+def nearest(combo, paged):
+    """The 組 with a page that is closest to this one: the same loj version, then the fewest differences."""
+    same = [p for p in paged if p["versions"]["loj"] == combo["versions"]["loj"]]
+    return min(same, key=lambda p: len(differences(combo, p)), default=None)
