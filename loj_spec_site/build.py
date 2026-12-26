@@ -110,6 +110,58 @@ def print_pdf(browser, html_path, pdf_path):
 md = MarkdownIt("commonmark", {"html": False}).enable("table")
 
 
+# ---------------------------------------------------------------- states of the versions
+STATE_ROW = re.compile(r"^\|\s*\[[^\]]*\]\(([^)/]+(?:/[^)/]+)?)/[^)/]+\.md\)[^|]*\|(.*)\|\s*$")
+
+
+def version_states(readme):
+    """{version directory: 草案・公開・凍結}, from the two tables of spec/README.md that define the states."""
+    states = {}
+    for line in readme.splitlines():
+        m = STATE_ROW.match(line)
+        if not m:
+            continue
+        for cell in m.group(2).split("|"):
+            found = re.match(r"\s*(草案|公開|凍結)(?=。|\s|$)", cell)
+            if found:
+                states["spec/" + m.group(1)] = found.group(1)
+    return states
+
+
+def check_states(cfg, states):
+    """Stop the build when the config treats a version as something other than what loj-spec says it is.
+
+    Published versions are read from tags and shown as such; drafts are read from {draft} and called 草案."""
+    errors = []
+
+    def state(where, d):
+        if d not in states:
+            errors.append(f"{where}: {d} の状態が{README}の表にない")
+        return states.get(d)
+
+    for combo in cfg["combinations"]:
+        name = combo["name"]
+        for p in combo["parts"]:
+            if state(name, p["dir"]) == "草案":
+                errors.append(f"{name}: {p['dir']} は草案なので、ページの章にできない")
+        for p in combo.get("draftParts", []):
+            if state(name, p["dir"]) not in ("草案", None):
+                errors.append(f"{name}: {p['dir']} は草案でないので、draftPartsに置けない")
+        for d in combo.get("diffs", []):
+            where = f"{name}の差分 {d['key']}"
+            has_draft = False
+            for v in (d["old"], d["new"]):
+                is_draft = state(where, v["dir"]) == "草案"
+                has_draft |= is_draft
+                if is_draft != (v["ref"] == "{draft}"):
+                    errors.append(f"{where}: {v['dir']} は{states.get(v['dir'])}なのに、{v['ref']} から読んでいる")
+            shown = " ".join([d["title"], d["note"], d["old"]["label"], d["new"]["label"], *d["badge"].values()])
+            if ("草案" in shown) != has_draft:
+                errors.append(f"{where}: 「草案」の表示が版の状態と食い違う")
+    if errors:
+        sys.exit("config.jsonがloj-specの版の状態と食い違う:\n" + "\n".join(f"- {e}" for e in errors))
+
+
 # ---------------------------------------------------------------- one combination
 class Doc:
     def __init__(self, spec, ref, path, part, anchor):
@@ -178,6 +230,8 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
     # conformance cases
     cases_by_req = {}
     for p in parts:
+        if "conformance" not in p:  # a version without a suite of its own (common/v1alpha2)
+            continue
         for c in json.loads(spec.show(tag, f"{p['conformance']}/manifest.json"))["cases"]:
             inp = c.get("input", {})
             path = next((v for v in inp.values() if isinstance(v, str) and "/" in v), None)
@@ -353,6 +407,7 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
                        f'<span class="secno">{ci}</span>{html.escape(d.title)}</a></summary><ul>{reqs}</ul></details></li>')
         nav.append(f'<li class="nav-part"><div class="part-label">{p["label"]}<span>{p["dir"].removeprefix("spec/")}</span></div>'
                    f'<ul>{"".join(sub)}</ul></li>')
+    nav += [draft_part_nav(p, repo_url) for p in combo.get("draftParts", [])]
     articles.append(render_doc(glossary, ""))
     nav.append('<li class="nav-doc"><a href="#glossary">用語集（参考）</a></li>')
     nav.append('<li class="nav-doc"><a href="#req-index">要件の索引</a></li>')
@@ -385,6 +440,7 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
         "{{MAIN}}": "".join(articles),
         "{{INDEX}}": json.dumps(search_index, ensure_ascii=False).replace("</", "<\\/"),
         "{{KUMI}}": combo["name"], "{{TAG}}": tag, "{{COMMIT}}": commit[:7], "{{DATE}}": date,
+        "{{DRAFTS}}": draft_parts_note(combo, repo_url),
         "{{REPO}}": repo_url, "{{PDF}}": f"loj-{combo['slug']}.pdf",
     }.items():
         page = page.replace(k, v)
@@ -392,7 +448,29 @@ def build_combination(spec, cfg, combo, out_dir, draft_ref):
     (out_dir / "index.html").write_text(page, encoding="utf-8")
     n_req = sum(1 for d in docs for s in d.sections if s[1])
     return {"slug": combo["slug"], "name": combo["name"], "tag": tag, "commit": commit[:7], "date": date,
+            "parts": [p["dir"].removeprefix("spec/") for p in parts],
             "docs": len(docs), "requirements": n_req, "terms": len(terms)}
+
+
+def draft_part_link(p, repo_url):
+    d = html.escape(p["dir"])
+    return f'<a class="ext" target="_blank" href="{repo_url}/tree/main/{d}">{d.removeprefix("spec/")}</a>'
+
+
+def draft_part_nav(p, repo_url):
+    return (f'<li class="nav-part"><div class="part-label">{html.escape(p["label"])}<span>草案</span></div>'
+            f'<ul><li class="nav-doc">{draft_part_link(p, repo_url)}</li></ul></li>')
+
+
+def draft_parts_note(combo, repo_url):
+    """Say which kinds have only a draft for this 組: a page never mixes published chapters with drafts."""
+    ps = combo.get("draftParts", [])
+    if not ps:
+        return ""
+    items = "、".join(f'{html.escape(p["label"])}（{draft_part_link(p, repo_url)}）' for p in ps)
+    return ('<div class="notice" role="note"><strong class="notice-head">草案の章は載せていない</strong>'
+            f'{html.escape(combo["name"])}で使う版が草案である{items}は、本ページに含めない。'
+            'loj-specの<code>main</code>にある草案を読む。草案は今後も変わりうる。</div>')
 
 
 FOOTER = ('<footer class="site-foot"><p>本サイトの見た目は、<a class="ext" target="_blank" href="https://design.digital.go.jp/dads/">デジタル庁デザインシステム</a>のデザイントークンを用い、本サイトに合わせて加工したものである（暗い配色は本サイト独自）。本サイトはデジタル庁が作成したものではない。</p></footer>')
@@ -409,10 +487,13 @@ def landing_item(b):
     slug, name = e(b["slug"]), e(b["name"])
     pdf = (f'<div class="resource-sub"><a href="{slug}/loj-{slug}.pdf" aria-label="{name}のPDF">PDF</a></div>'
            if b.get("pdf") else "")
+    versions = "・".join(f"<code>{e(v)}</code>" for v in b.get("parts", []))
+    versions = f'<p class="resource-support">{versions}</p>' if versions else ""
     return (f'<li class="resource"><div class="resource-body"><div class="resource-contents">'
             f'<h2 class="resource-title"><a href="{slug}/">{name}</a></h2>'
             f'<p class="resource-label">タグ <code>{e(b["tag"])}</code></p>'
             f'<p class="resource-support">要件 {e(b["requirements"])}件 · commit <code>{e(b["commit"])}</code>（{e(b["date"])}）</p>'
+            f'{versions}'
             f'</div>{pdf}</div></li>')
 
 
@@ -446,6 +527,7 @@ def main(argv=None):
     draft_ref = next((r for r in (cfg.get("draftRef", "origin/main"), "main", "HEAD") if spec.has_ref(r)), None)
     if draft_ref is None:
         sys.exit("no draft ref found in the loj-spec checkout")
+    check_states(cfg, version_states(spec.show(draft_ref, README)))
     out = Path(args.out)
     if out.exists():
         shutil.rmtree(out)
