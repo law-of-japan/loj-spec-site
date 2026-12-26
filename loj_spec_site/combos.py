@@ -82,10 +82,14 @@ def read(readme):
     for cell, version in table(readme, REBUILD)[1]:
         v = match(rf"loj-rebuild/({VERSION})(?:{DRAFT})?", version, REBUILD).group(1)
         for n in [REST] if cell == REST else match(r"\d+(?:・\d+)*", cell, REBUILD).group(0).split("・"):
+            if n in rebuild:
+                raise TableError(f"「{REBUILD}」の表に「{n}」が二度ある")
             rebuild[n] = v
     registry = {}
     for cell, versions in table(readme, REGISTRY)[1]:
         common = match(rf"({VERSION})(?:{DRAFT})?", cell, REGISTRY).group(1)
+        if common in registry:
+            raise TableError(f"「{REGISTRY}」の表に{common}が二度ある")
         registry[common] = [match(rf"loj-registry/({VERSION})(?:{DRAFT})?", v, REGISTRY).group(1)
                             for v in versions.split("、")]
     for number, c in combos.items():
