@@ -51,6 +51,8 @@ class ReadTest(unittest.TestCase):
             "unknown number cell": ("| 5 |", "| 五 |"),
             "a number twice": ("| 5 |", "| 1 |"),
             "row with a missing cell": ("| 1 | v1alpha2 |", "| 1 |"),
+            "a rebuild row twice": ("| そのほかのすべての組 |", "| 4・5 |"),
+            "a registry row twice": ("| v1alpha2（草案） |", "| v1alpha1 |"),
             "no rebuild row": ("| そのほかのすべての組 |", "| 5 |"),
             "no registry row": ("| v1alpha1 | `loj-registry/v1alpha1` |\n", ""),
         }.items():
