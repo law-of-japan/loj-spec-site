@@ -75,6 +75,20 @@ class LandingTest(unittest.TestCase):
         self.assertIn('href="a&amp;b/"', item)
         self.assertIn("x&quot;y", item)
 
+    def test_favicons(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            build.write_icons(out)
+            for name in ("favicon.ico", "favicon.svg", "apple-touch-icon.png"):
+                self.assertTrue((out / name).is_file())
+        landing = (build.ASSETS / "landing.html").read_text(encoding="utf-8")
+        template = (build.ASSETS / "template.html").read_text(encoding="utf-8")
+        for prefix, text in (("", landing), ("../", template)):
+            head = text.split("</head>")[0]
+            self.assertIn(f'<link rel="icon" href="{prefix}favicon.ico" sizes="32x32">', head)
+            self.assertIn(f'<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">', head)
+            self.assertIn(f'<link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png">', head)
+
 
 class PagelessTest(unittest.TestCase):
     @staticmethod
