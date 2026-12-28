@@ -548,6 +548,14 @@ def pageless_items(table, entries, states, repo_url):
     return "".join(pageless_item(c, paged, states, repo_url) for c in rest)
 
 
+ICONS = ("favicon.ico", "favicon.svg", "apple-touch-icon.png")
+
+
+def write_icons(out):
+    for name in ICONS:
+        shutil.copyfile(ASSETS / name, out / name)
+
+
 def write_landing(out, built, repo_url, pageless=""):
     items = "".join(landing_item(b) for b in built) + pageless
     page = (ASSETS / "landing.html").read_text(encoding="utf-8")
@@ -608,6 +616,7 @@ def main(argv=None):
         print(f"{info['name']}: {info['docs']} docs, {info['requirements']} requirements, "
               f"{info['terms']} terms" + (", PDF" if info.get("pdf") else ""))
     write_landing(out, built, cfg["repoUrl"], pageless_items(table, cfg["combinations"], states, cfg["repoUrl"]))
+    write_icons(out)
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
 
