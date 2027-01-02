@@ -60,7 +60,8 @@ jobs:
             - Python 3.10 で動くか。パスの区切りや改行をOSに依存させていないか（CIはUbuntuとWindowsで動く）。
 
             ワークフローと依存:
-            - `.github/workflows` のActionをコミットSHAで固定し、版をコメントで添えているか。
+            - `uses:` を変えたなら、`gh actions-lock` で更新した `.github/workflows/actions.lock` が同じPRに含まれ、手で編集されていないか。
+              コミットは `actions.lock` で固定しているので、`uses:` がコミットSHAでなくタグ等であることは指摘しない。
             - `requirements.txt` の変更に理由があるか。
 
             テストと文書:
