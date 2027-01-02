@@ -36,6 +36,6 @@ python -m loj_spec_site.build --spec ../loj-spec --out dist
 
 - 要件IDは版ごとに意味を持つ。差分の「変更」は、同じ番号の規則の本文の違いを示すだけであり、規則が同じであることを意味しない。
 - 公開した版の読み取りはタグに固定する。草案は`config.json`の`draftRef`（既定は`origin/main`）から読み、その時点を画面に示す。
-- GitHub Actionsのactionは、commitのSHAで固定し、版をコメントで添える。
+- GitHub Actionsのactionは、`uses:`に完全な版のタグ（`@v7.0.1`等）を書き、commitは`.github/workflows/actions.lock`で固定する。`uses:`を変えたら`gh actions-lock`を実行し、`actions.lock`の変更を同じPRに含める。`actions.lock`は手で編集しない（README「GitHub Actions の依存の固定」）。
 - 色は`site.css`の意味の変数（`--ink`、`--accent`など）で書き、値はDADSのトークンを参照する。色の値を直に書かない。意味の変数を足したら、暗い配色にも値を与え、`tests/test_contrast.py`の組に加える。
 - 日本語で、である体で書く。
